@@ -103,6 +103,7 @@ export default function TraineeDashboard() {
   const [activeTab, setActiveTab] = useState('home');
   const [isWorkoutMode, setIsWorkoutMode] = useState(false);
   const [selectedWorkoutDay, setSelectedWorkoutDay] = useState(new Date().getDay());
+  const [selectedMealDay, setSelectedMealDay] = useState(new Date().getDay());
   const [calorieQuery, setCalorieQuery] = useState('');
   const [isSearchingCalories, setIsSearchingCalories] = useState(false);
   const [calorieResult, setCalorieResult] = useState<CalorieInfo | null>(null);
@@ -142,6 +143,14 @@ export default function TraineeDashboard() {
   const { data: todayMeals = [] } = useQuery<Meal[]>({
     queryKey: ['/api/trainee/meals/today']
   });
+
+  // جلب كل وجبات الأسبوع
+  const { data: weeklyMeals = [] } = useQuery<Meal[]>({
+    queryKey: ['/api/trainee/meals/week']
+  });
+
+  // تصفية الوجبات حسب اليوم المختار
+  const selectedDayMeals = weeklyMeals.filter(m => m.day_of_week === selectedMealDay);
 
   const { data: products = [] } = useQuery<Product[]>({
     queryKey: ['/api/products']
@@ -803,104 +812,117 @@ export default function TraineeDashboard() {
         {/* قسم الأكل */}
         {activeTab === 'food' && (
           <div className="space-y-6">
-            <div className="px-2">
-              <h2 className="text-3xl font-black leading-none">تغذية اليوم</h2>
-              <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">جدول الوجبات</p>
+            {/* أيام الأسبوع للوجبات */}
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              {DAYS_AR.map((day, index) => {
+                const dayMeals = weeklyMeals.filter(m => m.day_of_week === index);
+                const isToday = index === new Date().getDay();
+                const isSelected = index === selectedMealDay;
+                const completedCount = dayMeals.filter(m => m.is_completed).length;
+                const hasMeals = dayMeals.length > 0;
+                
+                return (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedMealDay(index)}
+                    className={`flex-shrink-0 px-4 py-3 rounded-2xl transition-all relative ${
+                      isSelected 
+                        ? 'bg-yellow-400 text-black shadow-lg shadow-yellow-400/30' 
+                        : isToday
+                          ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
+                          : hasMeals
+                            ? 'bg-white text-gray-700 border border-gray-200 shadow-sm'
+                            : 'bg-gray-100 text-gray-400 border border-gray-200'
+                    }`}
+                    data-testid={`button-meal-day-${index}`}
+                  >
+                    <div className="text-center">
+                      <p className={`text-[10px] font-bold ${isSelected ? 'text-black/60' : 'text-gray-400'}`}>
+                        {isToday ? 'اليوم' : ''}
+                      </p>
+                      <p className="font-black text-sm">{day}</p>
+                      {hasMeals && (
+                        <div className={`mt-1 text-[10px] font-bold ${isSelected ? 'text-black/80' : 'text-gray-500'}`}>
+                          {completedCount}/{dayMeals.length}
+                        </div>
+                      )}
+                    </div>
+                    {hasMeals && completedCount === dayMeals.length && dayMeals.length > 0 && (
+                      <div className="absolute -top-1 -right-1 bg-green-500 rounded-full p-0.5">
+                        <CheckCircle2 size={12} className="text-white" />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* تنبيه تجاوز الحد */}
-            {isOverLimit && (
-              <div className="bg-red-100 border-2 border-red-400 p-4 rounded-2xl flex items-center gap-3">
-                <div className="bg-red-500 text-white p-2 rounded-xl">
-                  <Utensils size={20} />
-                </div>
+            {/* ملخص اليوم المختار */}
+            <div className="bg-white rounded-3xl p-4 border border-gray-200 shadow-sm">
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-black text-red-700">تجاوزت الحد اليومي!</p>
-                  <p className="text-xs text-red-600">تجاوزت بـ {totalCaloriesEaten - (dailyCalorieLimit || 0)} سعرة</p>
-                </div>
-              </div>
-            )}
-
-            {/* ملخص السعرات */}
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border ${isOverLimit ? 'border-red-400' : ''}`}>
-              <div className="flex justify-around text-center">
-                <div>
-                  <p className={`text-2xl font-black ${isOverLimit ? 'text-red-500' : 'text-orange-500'}`}>{totalCaloriesEaten}</p>
-                  <p className="text-[10px] text-gray-500 font-bold">مكتسبة</p>
-                </div>
-                <div className="border-r border-gray-200" />
-                <div>
-                  <p className="text-2xl font-black text-gray-400">{totalCaloriesTarget}</p>
-                  <p className="text-[10px] text-gray-500 font-bold">{dailyCalorieLimit ? 'الحد اليومي' : 'الهدف'}</p>
-                </div>
-                <div className="border-r border-gray-200" />
-                <div>
-                  <p className="text-2xl font-black text-red-500">{extraCalories}</p>
-                  <p className="text-[10px] text-gray-500 font-bold">إضافية</p>
-                </div>
-              </div>
-              {dailyCalorieLimit && (
-                <div className="mt-4 pt-3 border-t border-gray-100">
-                  <div className="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full transition-all duration-500 ${isOverLimit ? 'bg-red-500' : 'bg-emerald-500'}`} 
-                      style={{ width: `${Math.min(calsProgress, 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-center text-xs text-gray-500 mt-2">
-                    {Math.round(calsProgress)}% من الحد اليومي
+                  <p className="text-gray-500 text-xs">وجبات يوم {DAYS_AR[selectedMealDay]}</p>
+                  <p className="text-gray-800 font-black text-2xl">
+                    {selectedDayMeals.filter(m => m.is_completed).length} / {selectedDayMeals.length}
                   </p>
                 </div>
-              )}
+                <div className="text-right">
+                  <p className="text-gray-500 text-xs">إجمالي السعرات</p>
+                  <p className="text-orange-500 font-black text-2xl">
+                    {selectedDayMeals.reduce((sum, m) => sum + (m.calories || 0), 0)}
+                  </p>
+                </div>
+              </div>
             </div>
-            
-            {todayMeals.length === 0 ? (
+
+            {/* قائمة الوجبات */}
+            {selectedDayMeals.length === 0 ? (
               <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
                 <Utensils className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
                 <p className="text-gray-500 font-bold">لا يوجد وجبات</p>
                 <p className="text-xs text-gray-400 mt-1">انتظر خطة الكابتن</p>
               </div>
             ) : (
-              <div className="space-y-6 relative before:absolute before:right-6 before:top-4 before:bottom-4 before:w-0.5 before:bg-gray-200">
-                {todayMeals.map((meal) => (
-                  <div key={meal.id} className="relative pr-14 group">
-                    <div className={`absolute right-[20px] top-4 w-2.5 h-2.5 rounded-full z-10 border-2 border-black ${meal.is_completed ? 'bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'bg-gray-400'}`} />
-                    
-                    <div className={`${cardClass} rounded-[2.5rem] border overflow-hidden transition-all ${meal.is_completed ? 'opacity-70 grayscale-[0.5]' : ''}`}>
-                      <div className="p-5">
-                        <div className="flex items-center justify-between mb-2">
-                          <Badge className="bg-yellow-400 text-black">{MEAL_TYPES_AR[meal.meal_type]}</Badge>
-                          <span className="text-sm font-black">{meal.calories} سعرة</span>
+              <div className="space-y-3">
+                {selectedDayMeals.map((meal, index) => (
+                  <div 
+                    key={meal.id} 
+                    className={`bg-white rounded-3xl p-5 border ${meal.is_completed ? 'border-green-200 bg-green-50' : 'border-gray-200'} shadow-sm`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${
+                          meal.is_completed ? 'bg-green-500 text-white' : 'bg-yellow-400 text-black'
+                        }`}>
+                          {meal.is_completed ? <CheckCircle2 size={20} /> : index + 1}
                         </div>
-                        <h3 className="text-xl font-black mb-2">{meal.name}</h3>
-                        {meal.ingredients && (
-                          <p className="text-[11px] font-bold text-gray-500 mb-4 leading-relaxed bg-gray-100 p-3 rounded-2xl">
-                            {meal.is_swapped && meal.alternative_name ? `البديل: ${meal.alternative_name}` : meal.ingredients}
-                          </p>
-                        )}
-                        
-                        <div className="flex gap-2">
-                          {!meal.is_completed && meal.alternative_name && (
-                            <button 
-                              onClick={() => swapMealMutation.mutate(meal.id)}
-                              className="flex-1 bg-gray-100 py-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2"
-                              data-testid={`button-swap-${meal.id}`}
-                            >
-                              <RefreshCw size={14} /> تبديل ذكي
-                            </button>
-                          )}
-                          <button 
-                            onClick={() => completeMealMutation.mutate(meal.id)}
-                            className={`flex-[1.5] py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all
-                              ${meal.is_completed ? 'bg-green-500 text-white' : 'bg-gray-900 text-white'}`}
-                            data-testid={`button-complete-meal-${meal.id}`}
-                          >
-                            {meal.is_completed && <CheckCircle2 size={18} />}
-                            {meal.is_completed ? 'تم الأكل' : 'تأكيد الأكل'}
-                          </button>
+                        <div>
+                          <p className="font-black text-lg">{meal.name}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge className="bg-yellow-400 text-black text-[10px]">{MEAL_TYPES_AR[meal.meal_type]}</Badge>
+                            <span className="text-xs text-gray-500 font-bold">{meal.calories} سعرة</span>
+                          </div>
                         </div>
                       </div>
+                      {selectedMealDay === new Date().getDay() && (
+                        <button 
+                          onClick={() => completeMealMutation.mutate(meal.id)}
+                          className={`p-3 rounded-xl transition-all ${
+                            meal.is_completed 
+                              ? 'bg-green-500 text-white' 
+                              : 'bg-gray-100 text-gray-600 hover:bg-yellow-400 hover:text-black'
+                          }`}
+                          data-testid={`button-complete-meal-${meal.id}`}
+                        >
+                          <CheckCircle2 size={20} />
+                        </button>
+                      )}
                     </div>
+                    {meal.ingredients && (
+                      <p className="text-[11px] font-bold text-gray-500 mt-3 leading-relaxed bg-gray-100 p-3 rounded-xl">
+                        {meal.is_swapped && meal.alternative_name ? `البديل: ${meal.alternative_name}` : meal.ingredients}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

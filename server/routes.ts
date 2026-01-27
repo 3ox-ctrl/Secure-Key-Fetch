@@ -1082,6 +1082,32 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/trainee/meals/week", async (req, res) => {
+    try {
+      const traineeId = req.headers["x-trainee-id"] as string;
+      const today = new Date().toISOString().split("T")[0];
+
+      const { data, error } = await supabase
+        .from("meals")
+        .select("*")
+        .eq("trainee_id", traineeId)
+        .order("day_of_week", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+      
+      const mealsWithDailyReset = (data || []).map(meal => ({
+        ...meal,
+        is_completed: meal.completed_at === today ? meal.is_completed : false
+      }));
+      
+      res.json(mealsWithDailyReset);
+    } catch (error) {
+      console.error("Get weekly meals error:", error);
+      res.status(500).json({ error: "خطأ" });
+    }
+  });
+
   app.post("/api/trainee/meals/:id/complete", async (req, res) => {
     try {
       const { id } = req.params;
