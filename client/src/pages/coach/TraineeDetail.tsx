@@ -23,6 +23,7 @@ export default function TraineeDetail() {
   const [, setLocation] = useLocation();
   // isDark removed - light mode only
   const [activeTab, setActiveTab] = useState('overview');
+  const [selectedMealDay, setSelectedMealDay] = useState(new Date().getDay());
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditingCalories, setIsEditingCalories] = useState(false);
   const [calorieLimit, setCalorieLimit] = useState<number | null>(null);
@@ -621,81 +622,156 @@ export default function TraineeDetail() {
         {/* الوجبات */}
         {activeTab === 'meals' && (
           <div className="space-y-4">
-            {meals.length === 0 ? (
-              <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
-                <Utensils className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
-                <p className="text-gray-500 font-bold">لا يوجد وجبات</p>
-                <button 
-                  onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
-                  className="mt-4 bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black inline-flex items-center gap-2"
-                  data-testid="button-add-meals"
-                >
-                  <Plus size={18} />
-                  إضافة وجبات
-                </button>
-              </div>
-            ) : (
-              Object.entries(mealsByType).map(([type, typeMeals]) => {
-                if (typeMeals.length === 0) return null;
+            {/* أيام الأسبوع */}
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              {DAYS_AR.map((day, index) => {
+                const dayMeals = meals.filter(m => m.day_of_week === index);
+                const isToday = index === new Date().getDay();
+                const isSelected = index === selectedMealDay;
+                const hasMeals = dayMeals.length > 0;
+                
                 return (
-                  <div key={type} className={`${cardClass} p-5 rounded-[2.5rem] border`}>
-                    <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                      <Utensils className="text-orange-500" size={20} />
-                      {MEAL_TYPES_AR[type as keyof typeof MEAL_TYPES_AR]}
-                    </h3>
+                  <button
+                    key={index}
+                    onClick={() => setSelectedMealDay(index)}
+                    className={`flex-shrink-0 px-4 py-3 rounded-2xl transition-all relative ${
+                      isSelected 
+                        ? 'bg-yellow-400 text-black shadow-lg shadow-yellow-400/30' 
+                        : isToday
+                          ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
+                          : hasMeals
+                            ? 'bg-white text-gray-700 border border-gray-200 shadow-sm'
+                            : 'bg-gray-100 text-gray-400 border border-gray-200'
+                    }`}
+                    data-testid={`button-meal-day-${index}`}
+                  >
+                    <div className="text-center">
+                      <p className={`text-[10px] font-bold ${isSelected ? 'text-black/60' : 'text-gray-400'}`}>
+                        {isToday ? 'اليوم' : ''}
+                      </p>
+                      <p className="font-black text-sm">{day}</p>
+                      {hasMeals && (
+                        <div className={`mt-1 text-[10px] font-bold ${isSelected ? 'text-black/80' : 'text-gray-500'}`}>
+                          {dayMeals.length} وجبة
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* ملخص اليوم */}
+            {(() => {
+              const selectedDayMeals = meals.filter(m => m.day_of_week === selectedMealDay);
+              const dayExtraMeals = extraMeals.filter(em => {
+                const dateStr = em.logged_at || em.created_at;
+                if (!dateStr) return false;
+                const date = new Date(dateStr);
+                return date.getDay() === selectedMealDay;
+              });
+              const totalCalories = selectedDayMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
+              const extraCalories = dayExtraMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
+
+              return (
+                <>
+                  <div className="bg-white rounded-3xl p-4 border border-gray-200 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-gray-500 text-xs">وجبات يوم {DAYS_AR[selectedMealDay]}</p>
+                        <p className="text-gray-800 font-black text-2xl">{selectedDayMeals.length} وجبة</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-gray-500 text-xs">السعرات المخططة</p>
+                        <p className="text-orange-500 font-black text-2xl">{totalCalories}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-gray-500 text-xs">سعرات إضافية</p>
+                        <p className="text-red-500 font-black text-2xl">{extraCalories}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* وجبات اليوم المختار */}
+                  {selectedDayMeals.length === 0 ? (
+                    <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
+                      <Utensils className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
+                      <p className="text-gray-500 font-bold">لا يوجد وجبات ليوم {DAYS_AR[selectedMealDay]}</p>
+                      <button 
+                        onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
+                        className="mt-4 bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black inline-flex items-center gap-2"
+                        data-testid="button-add-meals"
+                      >
+                        <Plus size={18} />
+                        إضافة وجبات
+                      </button>
+                    </div>
+                  ) : (
                     <div className="space-y-3">
-                      {typeMeals.map((meal) => (
-                        <div key={meal.id} className="p-4 bg-gray-100 rounded-2xl">
-                          <div className="flex justify-between items-start mb-2">
-                            <p className="font-black">{meal.name}</p>
-                            <Badge className="bg-orange-500 text-white rounded-xl">{meal.calories} سعرة</Badge>
-                          </div>
-                          {meal.ingredients && (
-                            <p className="text-[11px] text-gray-500">{meal.ingredients}</p>
-                          )}
-                          <div className="flex gap-4 mt-2 text-[10px]">
-                            <span className="text-red-500 font-bold">بروتين: {meal.protein}غ</span>
-                            <span className="text-yellow-500 font-bold">كارب: {meal.carbs}غ</span>
-                            <span className="text-blue-500 font-bold">دهون: {meal.fats}غ</span>
+                      {selectedDayMeals.map((meal, index) => (
+                        <div key={meal.id} className={`${cardClass} p-5 rounded-3xl border ${meal.is_completed ? 'border-green-200 bg-green-50' : ''}`}>
+                          <div className="flex items-center gap-4">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${
+                              meal.is_completed ? 'bg-green-500 text-white' : 'bg-yellow-400 text-black'
+                            }`}>
+                              {meal.is_completed ? <CheckCircle2 size={20} /> : index + 1}
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex justify-between items-start mb-1">
+                                <p className="font-black text-lg">{meal.name}</p>
+                                <Badge className="bg-orange-500 text-white rounded-xl">{meal.calories} سعرة</Badge>
+                              </div>
+                              <Badge className="bg-yellow-400 text-black text-[10px]">
+                                {MEAL_TYPES_AR[meal.meal_type as keyof typeof MEAL_TYPES_AR]}
+                              </Badge>
+                              {meal.ingredients && (
+                                <p className="text-[11px] text-gray-500 mt-2">{meal.ingredients}</p>
+                              )}
+                              <div className="flex gap-4 mt-2 text-[10px]">
+                                <span className="text-red-500 font-bold">بروتين: {meal.protein}غ</span>
+                                <span className="text-yellow-500 font-bold">كارب: {meal.carbs}غ</span>
+                                <span className="text-blue-500 font-bold">دهون: {meal.fats}غ</span>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       ))}
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  )}
 
-            {/* الأكلات الخارجية */}
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border border-orange-500/30`}>
-              <h3 className="font-black text-lg mb-4 flex items-center gap-2 text-orange-500">
-                <AlertTriangle size={20} />
-                أكلات خارجية ({extraMeals.length})
-              </h3>
-              <p className="text-[11px] text-gray-500 mb-4">أكلات سجلها المتدرب خارج الخطة</p>
-              {extraMeals.length === 0 ? (
-                <p className="text-gray-400 text-center py-4">لا يوجد أكلات خارجية مسجلة</p>
-              ) : (
-                <div className="space-y-2">
-                  {extraMeals.slice(0, 10).map((meal) => {
-                    const dateStr = meal.logged_at || meal.created_at;
-                    const date = dateStr ? new Date(dateStr) : null;
-                    const formattedDate = date && !isNaN(date.getTime()) 
-                      ? date.toLocaleDateString('ar-IQ') 
-                      : 'غير محدد';
-                    return (
-                      <div key={meal.id} className="flex justify-between items-center p-3 bg-orange-500/10 rounded-xl">
-                        <div>
-                          <p className="font-bold text-sm">{meal.name}</p>
-                          <p className="text-[10px] text-gray-500">{formattedDate}</p>
-                        </div>
-                        <Badge className="bg-orange-500 text-white">{meal.calories} سعرة</Badge>
+                  {/* الأكلات الخارجية لليوم */}
+                  <div className={`${cardClass} p-5 rounded-[2.5rem] border border-orange-500/30`}>
+                    <h3 className="font-black text-lg mb-4 flex items-center gap-2 text-orange-500">
+                      <AlertTriangle size={20} />
+                      أكلات خارجية ليوم {DAYS_AR[selectedMealDay]} ({dayExtraMeals.length})
+                    </h3>
+                    <p className="text-[11px] text-gray-500 mb-4">أكلات سجلها المتدرب خارج الخطة</p>
+                    {dayExtraMeals.length === 0 ? (
+                      <p className="text-gray-400 text-center py-4">لا يوجد أكلات خارجية لهذا اليوم</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {dayExtraMeals.map((meal) => {
+                          const dateStr = meal.logged_at || meal.created_at;
+                          const date = dateStr ? new Date(dateStr) : null;
+                          const formattedDate = date && !isNaN(date.getTime()) 
+                            ? date.toLocaleDateString('ar-IQ') 
+                            : 'غير محدد';
+                          return (
+                            <div key={meal.id} className="flex justify-between items-center p-3 bg-orange-500/10 rounded-xl">
+                              <div>
+                                <p className="font-bold text-sm">{meal.name}</p>
+                                <p className="text-[10px] text-gray-500">{formattedDate}</p>
+                              </div>
+                              <Badge className="bg-orange-500 text-white">{meal.calories} سعرة</Badge>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         )}
 
