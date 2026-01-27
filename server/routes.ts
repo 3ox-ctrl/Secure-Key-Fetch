@@ -985,6 +985,7 @@ export async function registerRoutes(
   app.get("/api/trainee/workouts/today", async (req, res) => {
     try {
       const traineeId = req.headers["x-trainee-id"] as string;
+      const today = new Date().toISOString().split("T")[0];
       const dayOfWeek = new Date().getDay();
 
       const { data, error } = await supabase
@@ -994,7 +995,13 @@ export async function registerRoutes(
         .eq("day_of_week", dayOfWeek);
 
       if (error) throw error;
-      res.json(data || []);
+      
+      const workoutsWithDailyReset = (data || []).map(workout => ({
+        ...workout,
+        is_completed: workout.completed_at === today ? workout.is_completed : false
+      }));
+      
+      res.json(workoutsWithDailyReset);
     } catch (error) {
       console.error("Get workouts error:", error);
       res.status(500).json({ error: "خطأ" });
@@ -1024,16 +1031,22 @@ export async function registerRoutes(
   app.post("/api/trainee/workouts/:id/complete", async (req, res) => {
     try {
       const { id } = req.params;
+      const today = new Date().toISOString().split("T")[0];
 
       const { data: workout } = await supabase
         .from("workouts")
-        .select("is_completed")
+        .select("is_completed, completed_at")
         .eq("id", id)
         .single();
 
+      const wasCompletedToday = workout?.completed_at === today && workout?.is_completed;
+      
       await supabase
         .from("workouts")
-        .update({ is_completed: !workout?.is_completed })
+        .update({ 
+          is_completed: !wasCompletedToday,
+          completed_at: !wasCompletedToday ? today : null
+        })
         .eq("id", id);
 
       res.json({ success: true });
@@ -1047,14 +1060,22 @@ export async function registerRoutes(
     try {
       const traineeId = req.headers["x-trainee-id"] as string;
       const today = new Date().toISOString().split("T")[0];
+      const dayOfWeek = new Date().getDay();
 
       const { data, error } = await supabase
         .from("meals")
         .select("*")
-        .eq("trainee_id", traineeId);
+        .eq("trainee_id", traineeId)
+        .eq("day_of_week", dayOfWeek);
 
       if (error) throw error;
-      res.json(data || []);
+      
+      const mealsWithDailyReset = (data || []).map(meal => ({
+        ...meal,
+        is_completed: meal.completed_at === today ? meal.is_completed : false
+      }));
+      
+      res.json(mealsWithDailyReset);
     } catch (error) {
       console.error("Get meals error:", error);
       res.status(500).json({ error: "خطأ" });
@@ -1068,15 +1089,17 @@ export async function registerRoutes(
 
       const { data: meal } = await supabase
         .from("meals")
-        .select("is_completed")
+        .select("is_completed, completed_at")
         .eq("id", id)
         .single();
+
+      const wasCompletedToday = meal?.completed_at === today && meal?.is_completed;
 
       await supabase
         .from("meals")
         .update({ 
-          is_completed: !meal?.is_completed,
-          completed_at: !meal?.is_completed ? today : null
+          is_completed: !wasCompletedToday,
+          completed_at: !wasCompletedToday ? today : null
         })
         .eq("id", id);
 
