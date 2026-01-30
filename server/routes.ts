@@ -815,10 +815,25 @@ export async function registerRoutes(
       const { id } = req.params;
       const coachId = req.headers["x-coach-id"] as string;
 
+      // التحقق من أن المتدرب تابع للمدرب قبل حذف أي بيانات
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
+      // حذف جميع البيانات المرتبطة بالمتدرب مع التحقق من trainee_id
       await supabase.from("workouts").delete().eq("trainee_id", id);
       await supabase.from("meals").delete().eq("trainee_id", id);
       await supabase.from("daily_logs").delete().eq("trainee_id", id);
       await supabase.from("progress_photos").delete().eq("trainee_id", id);
+      await supabase.from("extra_meals").delete().eq("trainee_id", id);
+      await supabase.from("weight_logs").delete().eq("trainee_id", id);
       await supabase.from("trainees").delete().eq("id", id).eq("coach_id", coachId);
 
       res.json({ success: true });
@@ -1039,10 +1054,12 @@ export async function registerRoutes(
         return res.status(403).json({ error: "غير مصرح" });
       }
 
+      // تعديل مع التحقق من trainee_id للحماية الإضافية
       const { data, error } = await supabase
         .from("meals")
         .update({ is_completed })
         .eq("id", id)
+        .eq("trainee_id", meal.trainee_id)
         .select()
         .single();
 
