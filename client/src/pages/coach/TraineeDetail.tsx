@@ -152,7 +152,7 @@ export default function TraineeDetail() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
         <div className="text-center">
-          <div className="h-16 w-16 rounded-2xl bg-slate-800 animate-pulse mx-auto mb-4" />
+          <div className="h-16 w-16 rounded-2xl bg-yellow-400 animate-pulse mx-auto mb-4" />
           <p className="text-gray-500 font-bold">جاري التحميل...</p>
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function TraineeDetail() {
           <p className="text-gray-500 font-bold mb-4">المتدرب غير موجود</p>
           <button 
             onClick={() => setLocation('/coach')} 
-            className="bg-slate-800 text-white px-6 py-3 rounded-2xl font-black"
+            className="bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black"
           >
             رجوع
           </button>
@@ -179,25 +179,25 @@ export default function TraineeDetail() {
   return (
     <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
       {/* Header */}
-      <header className={`bg-gradient-to-l ${isExpired ? 'from-red-500 via-red-600 to-red-700 text-white' : isExpiring ? 'from-amber-500 via-amber-600 to-amber-700 text-white' : 'from-slate-800 via-slate-900 to-slate-900 text-white'}`}>
+      <header className={`bg-gradient-to-l ${isExpired ? 'from-red-400 via-red-500 to-red-600 text-white' : isExpiring ? 'from-yellow-400 via-yellow-500 to-amber-500 text-black' : 'from-emerald-400 via-emerald-500 to-emerald-600 text-white'}`}>
         <div className="max-w-lg mx-auto px-4 py-5">
           <div className="flex items-center justify-between mb-4">
             <button 
               onClick={() => setLocation('/coach')} 
-              className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center"
+              className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
             >
               <ArrowRight size={20} />
             </button>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => sendWhatsApp(`مرحباً ${trainee.name}!`)}
-                className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center"
+                className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
               >
                 <MessageCircle size={18} />
               </button>
               <button
                 onClick={() => openSettings('info')}
-                className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center"
+                className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
               >
                 <Settings size={18} />
               </button>
@@ -205,14 +205,14 @@ export default function TraineeDetail() {
           </div>
           
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-amber-500 backdrop-blur flex items-center justify-center font-black text-2xl border-2 border-amber-400 text-slate-900">
+            <div className={`w-16 h-16 rounded-2xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center font-black text-2xl border-2 ${isExpiring ? 'border-black/20' : 'border-white/30'}`}>
               {trainee.name.charAt(0)}
             </div>
             <div className="flex-1">
               <h1 className="text-2xl font-black">{trainee.name}</h1>
               <div className="flex items-center gap-3 mt-1">
-                <span className="text-sm text-white/70" dir="ltr">{trainee.phone}</span>
-                <Badge className="rounded-lg px-2 py-0.5 text-xs bg-white/20 text-white">
+                <span className={`text-sm ${isExpiring ? 'text-black/60' : 'text-white/70'}`} dir="ltr">{trainee.phone}</span>
+                <Badge className={`rounded-lg px-2 py-0.5 text-xs ${isExpiring ? 'bg-black/20 text-black' : 'bg-white/20 text-white'}`}>
                   {isExpired ? 'منتهي' : `${daysLeft} يوم`}
                 </Badge>
               </div>
@@ -230,7 +230,7 @@ export default function TraineeDetail() {
             {/* Quick Stats */}
             <div className="grid grid-cols-4 gap-3">
               <div className="bg-white rounded-2xl p-3 text-center border border-gray-200 shadow-sm">
-                <Dumbbell className="mx-auto text-amber-500 mb-1" size={20} />
+                <Dumbbell className="mx-auto text-yellow-500 mb-1" size={20} />
                 <p className="text-xl font-black">{workouts.length}</p>
                 <p className="text-[9px] text-gray-500 font-bold">تمرين</p>
               </div>
@@ -255,7 +255,7 @@ export default function TraineeDetail() {
             {todayLog && (
               <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
                 <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                  <TrendingUp className="text-amber-500" size={20} />
+                  <TrendingUp className="text-yellow-500" size={20} />
                   نشاط اليوم
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -269,9 +269,9 @@ export default function TraineeDetail() {
                     <p className="text-2xl font-black text-emerald-600">{(todayLog.steps || 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-500 font-bold">خطوة</p>
                   </div>
-                  <div className="bg-slate-100 p-4 rounded-2xl text-center">
-                    <Dumbbell className="mx-auto text-slate-700 mb-2" size={24} />
-                    <p className="text-lg font-black text-slate-700">{todayLog.workout_completed ? 'مكتمل' : 'غير مكتمل'}</p>
+                  <div className="bg-yellow-50 p-4 rounded-2xl text-center">
+                    <Dumbbell className="mx-auto text-yellow-500 mb-2" size={24} />
+                    <p className="text-lg font-black text-yellow-600">{todayLog.workout_completed ? 'مكتمل' : 'غير مكتمل'}</p>
                     <p className="text-xs text-gray-500 font-bold">التمرين</p>
                   </div>
                   <div className="bg-orange-50 p-4 rounded-2xl text-center">
@@ -352,9 +352,9 @@ export default function TraineeDetail() {
               </div>
               <button
                 onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
-                className="bg-slate-800 text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
+                className="bg-yellow-400 text-black px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
               >
-                <Edit size={16} className="text-amber-500" />
+                <Edit size={16} />
                 تعديل
               </button>
             </div>
@@ -369,13 +369,13 @@ export default function TraineeDetail() {
                     onClick={() => setSelectedDay(index)}
                     className={`flex-shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
                       selectedDay === index
-                        ? 'bg-slate-800 text-amber-500'
+                        ? 'bg-yellow-400 text-black'
                         : 'bg-white text-gray-500 border border-gray-200'
                     }`}
                   >
                     {day}
                     {dayWorkouts.length > 0 && (
-                      <span className={`mr-1 text-xs ${selectedDay === index ? 'text-amber-400' : 'text-gray-400'}`}>
+                      <span className={`mr-1 text-xs ${selectedDay === index ? 'text-black/60' : 'text-gray-400'}`}>
                         ({dayWorkouts.length})
                       </span>
                     )}
@@ -391,8 +391,8 @@ export default function TraineeDetail() {
                   <div key={workout.id} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
-                          <Dumbbell className="text-amber-500" size={24} />
+                        <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center">
+                          <Dumbbell className="text-black" size={24} />
                         </div>
                         <div>
                           <p className="font-black">{workout.exercise_name}</p>
@@ -402,12 +402,12 @@ export default function TraineeDetail() {
                     <div className="flex items-center gap-4 mt-3 text-sm text-gray-500">
                       {workout.sets && (
                         <span className="flex items-center gap-1">
-                          <span className="font-black text-amber-600">{workout.sets}</span> مجموعات
+                          <span className="font-black text-yellow-600">{workout.sets}</span> مجموعات
                         </span>
                       )}
                       {workout.reps && (
                         <span className="flex items-center gap-1">
-                          <span className="font-black text-amber-600">{workout.reps}</span> تكرار
+                          <span className="font-black text-yellow-600">{workout.reps}</span> تكرار
                         </span>
                       )}
                     </div>
@@ -434,9 +434,9 @@ export default function TraineeDetail() {
                 <p className="text-gray-500 font-bold">لا يوجد تمارين لهذا اليوم</p>
                 <button
                   onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
-                  className="mt-4 bg-slate-800 text-white px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
+                  className="mt-4 bg-yellow-400 text-black px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
                 >
-                  <Plus size={16} className="text-amber-500" />
+                  <Plus size={16} />
                   إضافة تمارين
                 </button>
               </div>
@@ -520,12 +520,12 @@ export default function TraineeDetail() {
                     <div key={type} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
                       <div className="flex items-center gap-2 mb-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                          type === 'breakfast' ? 'bg-amber-100' :
+                          type === 'breakfast' ? 'bg-yellow-100' :
                           type === 'lunch' ? 'bg-orange-100' :
                           type === 'dinner' ? 'bg-red-100' : 'bg-green-100'
                         }`}>
                           <Utensils className={`${
-                            type === 'breakfast' ? 'text-amber-600' :
+                            type === 'breakfast' ? 'text-yellow-600' :
                             type === 'lunch' ? 'text-orange-600' :
                             type === 'dinner' ? 'text-red-600' : 'text-green-600'
                           }`} size={16} />
@@ -622,7 +622,7 @@ export default function TraineeDetail() {
             {/* Trainee Info */}
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
               <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                <User className="text-amber-500" size={20} />
+                <User className="text-yellow-500" size={20} />
                 معلومات المتدرب
               </h3>
               <div className="space-y-3">
@@ -640,16 +640,16 @@ export default function TraineeDetail() {
                 </div>
                 <div className="flex items-center justify-between py-3">
                   <span className="text-gray-500">الأيام المتبقية</span>
-                  <Badge className={`rounded-lg ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-amber-500' : 'bg-emerald-500'} text-white`}>
+                  <Badge className={`rounded-lg ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
                     {isExpired ? 'منتهي' : `${daysLeft} يوم`}
                   </Badge>
                 </div>
               </div>
               <button
                 onClick={() => openSettings('info')}
-                className="w-full mt-4 bg-slate-800 text-white py-3 rounded-xl font-black flex items-center justify-center gap-2"
+                className="w-full mt-4 bg-yellow-400 text-black py-3 rounded-xl font-black flex items-center justify-center gap-2"
               >
-                <Edit size={18} className="text-amber-500" />
+                <Edit size={18} />
                 تعديل البيانات
               </button>
             </div>
@@ -680,7 +680,7 @@ export default function TraineeDetail() {
         <DialogContent className="rounded-3xl bg-white max-w-md max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-black text-xl flex items-center gap-2">
-              {settingsTab === 'info' && <><User className="text-amber-500" /> تعديل البيانات</>}
+              {settingsTab === 'info' && <><User className="text-yellow-500" /> تعديل البيانات</>}
               {settingsTab === 'renew' && <><RefreshCw className="text-emerald-500" /> تجديد الاشتراك</>}
               {settingsTab === 'calories' && <><Flame className="text-orange-500" /> الحد اليومي للسعرات</>}
               {settingsTab === 'delete' && <><Trash2 className="text-red-500" /> حذف المتدرب</>}
@@ -729,7 +729,7 @@ export default function TraineeDetail() {
                   setIsSettingsOpen(false);
                 }}
                 disabled={updateTraineeMutation.isPending}
-                className="w-full bg-slate-800 text-white py-4 rounded-xl font-black"
+                className="w-full bg-yellow-400 text-black py-4 rounded-xl font-black"
               >
                 {updateTraineeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
               </button>
@@ -742,7 +742,7 @@ export default function TraineeDetail() {
               <div className="bg-emerald-50 p-4 rounded-2xl text-center">
                 <p className="text-sm text-gray-600">الاشتراك الحالي ينتهي في</p>
                 <p className="font-black text-xl mt-1">{new Date(trainee.subscription_end).toLocaleDateString('ar-IQ')}</p>
-                <Badge className={`mt-2 ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-amber-500' : 'bg-emerald-500'} text-white`}>
+                <Badge className={`mt-2 ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
                   {isExpired ? 'منتهي' : `${daysLeft} يوم متبقي`}
                 </Badge>
               </div>
@@ -836,32 +836,32 @@ export default function TraineeDetail() {
       </Dialog>
 
       {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 z-50">
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
         <div className="max-w-lg mx-auto h-16 flex items-center justify-around px-4">
           <button 
             onClick={() => setActiveTab('home')} 
-            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'home' ? 'text-amber-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'home' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
             <Home size={22} strokeWidth={activeTab === 'home' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">الرئيسية</span>
           </button>
           <button 
             onClick={() => setActiveTab('workouts')} 
-            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'workouts' ? 'text-amber-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'workouts' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
             <Dumbbell size={22} strokeWidth={activeTab === 'workouts' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">التمارين</span>
           </button>
           <button 
             onClick={() => setActiveTab('meals')} 
-            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'meals' ? 'text-amber-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'meals' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
             <Utensils size={22} strokeWidth={activeTab === 'meals' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">الوجبات</span>
           </button>
           <button 
             onClick={() => setActiveTab('more')} 
-            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'more' ? 'text-amber-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'more' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
             <MoreHorizontal size={22} strokeWidth={activeTab === 'more' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">المزيد</span>
