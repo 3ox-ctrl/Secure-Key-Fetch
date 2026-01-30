@@ -1,28 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient, apiRequest } from '@/lib/queryClient';
-import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowRight, Plus, Copy, Trash2, Save, Search, Dumbbell, Youtube, Calendar, X } from 'lucide-react';
+import { ArrowRight, Plus, Trash2, Dumbbell, Youtube, GripVertical, User, Calendar, Zap } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { DAYS_AR } from '@shared/types';
-import type { Trainee, Workout, WorkoutTemplate } from '@shared/types';
+import type { Workout } from '@shared/types';
 
 export default function WorkoutBuilder() {
-  const { user, coachTheme } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  // Light mode only
   
   const params = new URLSearchParams(window.location.search);
   const traineeFromUrl = params.get('trainee');
   
   const [selectedTrainee, setSelectedTrainee] = useState<string>(traineeFromUrl || '');
-  const [selectedDay, setSelectedDay] = useState<number>(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDay, setSelectedDay] = useState<number>(new Date().getDay());
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   
   const [newWorkout, setNewWorkout] = useState({
     exercise_name: '',
@@ -34,10 +32,6 @@ export default function WorkoutBuilder() {
 
   const { data: trainees = [] } = useQuery<any[]>({
     queryKey: ['/api/coach/trainees']
-  });
-
-  const { data: templates = [] } = useQuery<WorkoutTemplate[]>({
-    queryKey: ['/api/coach/workout-templates']
   });
 
   const { data: workouts = [], refetch: refetchWorkouts } = useQuery<Workout[]>({
@@ -56,7 +50,11 @@ export default function WorkoutBuilder() {
     onSuccess: () => {
       refetchWorkouts();
       setNewWorkout({ exercise_name: '', sets: 3, reps: 10, youtube_url: '', notes: '' });
-      toast({ title: 'تمام!', description: 'تم إضافة التمرين' });
+      setIsAddDialogOpen(false);
+      toast({ title: 'تم بنجاح', description: 'تم إضافة التمرين' });
+    },
+    onError: () => {
+      toast({ title: 'خطأ', description: 'فشل إضافة التمرين', variant: 'destructive' });
     }
   });
 
@@ -66,63 +64,90 @@ export default function WorkoutBuilder() {
     },
     onSuccess: () => {
       refetchWorkouts();
-      toast({ title: 'تم!', description: 'تم حذف التمرين' });
+      toast({ title: 'تم', description: 'تم حذف التمرين' });
     }
   });
 
   const handleAddWorkout = () => {
-    if (!newWorkout.exercise_name) {
+    if (!newWorkout.exercise_name.trim()) {
       toast({ title: 'خطأ', description: 'ادخل اسم التمرين', variant: 'destructive' });
+      return;
+    }
+    if (!selectedTrainee) {
+      toast({ title: 'خطأ', description: 'اختر المتدرب أولاً', variant: 'destructive' });
       return;
     }
     addWorkoutMutation.mutate(newWorkout);
   };
 
   const addQuickExercise = (name: string) => {
+    if (!selectedTrainee) {
+      toast({ title: 'خطأ', description: 'اختر المتدرب أولاً', variant: 'destructive' });
+      return;
+    }
     addWorkoutMutation.mutate({ exercise_name: name, sets: 3, reps: 10, youtube_url: '', notes: '' });
   };
 
-  const themeClass = 'bg-gray-50 text-gray-900';
-  const cardClass = 'bg-white border-gray-200 shadow-sm';
-
   const commonExercises = [
-    'بنش برس', 'سكوات', 'ديدليفت', 'شولدر برس', 'بايسبس كيرل',
-    'ترايسبس بوش داون', 'لات بول داون', 'ليج برس', 'كابل كروس', 'دمبل فلاي',
-    'ليج كيرل', 'ليج اكستنشن', 'كالف رايز', 'بلانك', 'كرنش'
+    { name: 'بنش برس', icon: '🏋️' },
+    { name: 'سكوات', icon: '🦵' },
+    { name: 'ديدليفت', icon: '💪' },
+    { name: 'شولدر برس', icon: '🙆' },
+    { name: 'بايسبس كيرل', icon: '💪' },
+    { name: 'ترايسبس', icon: '🦾' },
+    { name: 'لات بول داون', icon: '🔙' },
+    { name: 'ليج برس', icon: '🦿' },
   ];
-
-  const filteredExercises = commonExercises.filter(ex =>
-    ex.includes(searchQuery)
-  );
 
   const selectedTraineeName = trainees.find(t => t.id === selectedTrainee)?.name || '';
 
   return (
-    <div className={`min-h-screen font-sans transition-colors duration-500 ${themeClass}`} dir="rtl">
-      <div className="max-w-md mx-auto px-5 pt-6 min-h-screen overflow-y-auto pb-32">
-        
-        {/* Header */}
-        <div className="flex justify-between items-center pt-2 px-1 mb-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
+      {/* Gradient Header */}
+      <header className="bg-gradient-to-l from-yellow-400 via-yellow-500 to-amber-500">
+        <div className="max-w-lg mx-auto px-4 py-5">
+          <div className="flex items-center justify-between mb-4">
             <button 
-              onClick={() => setLocation('/coach')} 
-              className={`${cardClass} p-3 rounded-2xl border`}
-              data-testid="button-back"
+              onClick={() => traineeFromUrl ? setLocation(`/coach/trainee/${traineeFromUrl}`) : setLocation('/coach')} 
+              className="bg-white/20 backdrop-blur-sm p-2 rounded-xl"
             >
-              <ArrowRight size={20} />
+              <ArrowRight className="text-black" size={20} />
             </button>
+            <div className="flex items-center gap-2">
+              <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span className="text-black text-sm font-bold">{workouts.length} تمرين</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg">
+              <Dumbbell className="text-yellow-500" size={32} />
+            </div>
             <div>
-              <h1 className="font-black text-xl">صانع التمارين</h1>
-              <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">إنشاء خطة تمارين</p>
+              <h1 className="text-2xl font-black text-black">صانع التمارين</h1>
+              <p className="text-black/70 text-sm font-bold">
+                {selectedTraineeName ? `إنشاء تمارين ${selectedTraineeName}` : 'اختر المتدرب للبدء'}
+              </p>
             </div>
           </div>
         </div>
+      </header>
 
-        {/* Trainee Selection */}
-        <div className={`${cardClass} p-5 rounded-[2.5rem] border mb-6`}>
-          <Label className="font-black text-sm mb-3 block">اختر المتدرب</Label>
+      <div className="max-w-lg mx-auto px-4 -mt-4 pb-32">
+        {/* Trainee Selection Card */}
+        <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center">
+              <User className="text-white" size={20} />
+            </div>
+            <div>
+              <p className="font-black">اختيار المتدرب</p>
+              <p className="text-xs text-gray-500">حدد المتدرب لإضافة تمارينه</p>
+            </div>
+          </div>
           <Select value={selectedTrainee} onValueChange={setSelectedTrainee}>
-            <SelectTrigger className="rounded-2xl h-14 text-base" data-testid="select-trainee">
+            <SelectTrigger className="rounded-xl h-12 text-base border-gray-200">
               <SelectValue placeholder="اختر متدرب..." />
             </SelectTrigger>
             <SelectContent>
@@ -137,61 +162,94 @@ export default function WorkoutBuilder() {
 
         {selectedTrainee && (
           <>
-            {/* Days Selection */}
-            <div className="mb-6">
-              <Label className="font-black text-sm mb-3 block">اختر اليوم</Label>
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                {DAYS_AR.map((day, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedDay(index)}
-                    className={`px-5 py-3 rounded-2xl font-black text-sm whitespace-nowrap transition-all ${selectedDay === index ? 'bg-yellow-400 text-black' : `${cardClass} border`}`}
-                    data-testid={`button-day-${index}`}
-                  >
-                    {day}
-                  </button>
-                ))}
+            {/* Day Selector */}
+            <div className="mb-4">
+              <div className="flex items-center gap-2 mb-3 px-1">
+                <Calendar className="text-yellow-500" size={18} />
+                <span className="font-black text-sm">اختر اليوم</span>
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
+                {DAYS_AR.map((day, index) => {
+                  const dayWorkouts = workouts.filter(w => w.day_of_week === index);
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedDay(index)}
+                      className={`flex-shrink-0 px-4 py-3 rounded-2xl font-bold text-sm transition-all relative ${
+                        selectedDay === index
+                          ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-black shadow-lg'
+                          : 'bg-white border border-gray-200 text-gray-700'
+                      }`}
+                    >
+                      {day}
+                      {selectedDay === index && dayWorkouts.length > 0 && (
+                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center">
+                          {dayWorkouts.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Current Workouts */}
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border mb-6`}>
-              <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                <Calendar className="text-yellow-400" size={20} />
-                تمارين {DAYS_AR[selectedDay]}
-                {selectedTraineeName && <span className="text-gray-500 text-sm">- {selectedTraineeName}</span>}
-              </h3>
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Dumbbell className="text-yellow-500" size={20} />
+                  <span className="font-black text-lg">تمارين {DAYS_AR[selectedDay]}</span>
+                </div>
+                <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                  {workouts.length} تمرين
+                </span>
+              </div>
               
               {workouts.length === 0 ? (
-                <div className="text-center py-8">
-                  <Dumbbell className="h-12 w-12 mx-auto mb-3 text-gray-400 opacity-50" />
-                  <p className="text-gray-500 font-bold text-sm">لا يوجد تمارين لهذا اليوم</p>
+                <div className="text-center py-10">
+                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Dumbbell className="text-gray-300" size={40} />
+                  </div>
+                  <p className="text-gray-500 font-bold mb-2">لا يوجد تمارين لهذا اليوم</p>
+                  <p className="text-gray-400 text-sm">اضغط على الزر أدناه لإضافة تمرين</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {workouts.map((workout, i) => (
-                    <div key={workout.id} className="flex items-center gap-3 p-3 bg-gray-100 rounded-2xl">
-                      <span className="bg-yellow-400 text-black w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm">
-                        {i + 1}
-                      </span>
+                    <div 
+                      key={workout.id} 
+                      className="flex items-center gap-3 p-4 bg-gradient-to-l from-gray-50 to-white rounded-2xl border border-gray-100"
+                    >
+                      <div className="flex items-center gap-2">
+                        <GripVertical className="text-gray-300" size={16} />
+                        <span className="bg-gradient-to-br from-yellow-400 to-amber-500 text-black w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shadow">
+                          {i + 1}
+                        </span>
+                      </div>
                       <div className="flex-1">
-                        <p className="font-black text-sm">{workout.exercise_name}</p>
-                        <p className="text-[10px] text-gray-500">{workout.sets} جولات × {workout.reps}</p>
+                        <p className="font-black">{workout.exercise_name}</p>
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-lg font-bold">
+                            {workout.sets} جولات
+                          </span>
+                          <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-lg font-bold">
+                            {workout.reps} تكرار
+                          </span>
+                        </div>
                       </div>
                       {workout.youtube_url && (
                         <button 
                           onClick={() => window.open(workout.youtube_url, '_blank')}
-                          className="bg-red-500/10 text-red-500 p-2 rounded-xl"
+                          className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition-colors"
                         >
-                          <Youtube size={16} />
+                          <Youtube size={18} />
                         </button>
                       )}
                       <button
                         onClick={() => deleteWorkoutMutation.mutate(workout.id)}
-                        className="bg-red-500/20 text-red-500 p-2 rounded-xl"
-                        data-testid={`button-delete-${workout.id}`}
+                        className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition-colors"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={18} />
                       </button>
                     </div>
                   ))}
@@ -199,94 +257,118 @@ export default function WorkoutBuilder() {
               )}
             </div>
 
-            {/* Add New Workout */}
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border mb-6`}>
-              <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                <Plus className="text-yellow-400" size={20} />
-                إضافة تمرين
-              </h3>
-
-              {/* Quick Add */}
-              <div className="mb-4">
-                <Label className="font-bold text-sm mb-2 block">إضافة سريعة</Label>
-                <div className="flex flex-wrap gap-2">
-                  {filteredExercises.slice(0, 8).map((ex, i) => (
-                    <button
-                      key={i}
-                      onClick={() => addQuickExercise(ex)}
-                      className="text-xs bg-gray-100 px-3 py-2 rounded-xl font-bold hover:bg-yellow-400 hover:text-black transition-colors"
-                    >
-                      {ex}
-                    </button>
-                  ))}
-                </div>
+            {/* Quick Add Section */}
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Zap className="text-yellow-500" size={20} />
+                <span className="font-black text-lg">إضافة سريعة</span>
               </div>
-
-              {/* Custom Add */}
-              <div className="space-y-3 p-4 bg-gray-100 rounded-2xl">
-                <div className="space-y-2">
-                  <Label className="font-bold text-sm">اسم التمرين</Label>
-                  <Input
-                    placeholder="مثال: بنش برس"
-                    value={newWorkout.exercise_name}
-                    onChange={(e) => setNewWorkout({ ...newWorkout, exercise_name: e.target.value })}
-                    className="rounded-xl h-11"
-                    data-testid="input-exercise-name"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label className="font-bold text-sm">الجولات</Label>
-                    <Input
-                      type="number"
-                      value={newWorkout.sets}
-                      onChange={(e) => setNewWorkout({ ...newWorkout, sets: parseInt(e.target.value) || 0 })}
-                      className="rounded-xl h-11"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="font-bold text-sm">التكرار</Label>
-                    <Input
-                      type="number"
-                      value={newWorkout.reps}
-                      onChange={(e) => setNewWorkout({ ...newWorkout, reps: parseInt(e.target.value) || 0 })}
-                      className="rounded-xl h-11"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label className="font-bold text-sm">رابط يوتيوب (اختياري)</Label>
-                  <Input
-                    placeholder="https://youtube.com/..."
-                    value={newWorkout.youtube_url}
-                    onChange={(e) => setNewWorkout({ ...newWorkout, youtube_url: e.target.value })}
-                    className="rounded-xl h-11"
-                    dir="ltr"
-                    data-testid="input-youtube-url"
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                {commonExercises.map((ex, i) => (
+                  <button
+                    key={i}
+                    onClick={() => addQuickExercise(ex.name)}
+                    disabled={addWorkoutMutation.isPending}
+                    className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl font-bold text-sm hover:bg-yellow-50 hover:border-yellow-400 border border-transparent transition-all active:scale-95"
+                  >
+                    <span className="text-lg">{ex.icon}</span>
+                    <span>{ex.name}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </>
         )}
       </div>
 
+      {/* Add Workout Dialog */}
+      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <DialogContent className="rounded-3xl bg-white max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-black text-xl flex items-center gap-2">
+              <Plus className="text-yellow-500" />
+              إضافة تمرين جديد
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label className="font-bold">اسم التمرين</Label>
+              <Input
+                placeholder="مثال: بنش برس"
+                value={newWorkout.exercise_name}
+                onChange={(e) => setNewWorkout({ ...newWorkout, exercise_name: e.target.value })}
+                className="rounded-xl h-12"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label className="font-bold">عدد الجولات</Label>
+                <Input
+                  type="number"
+                  value={newWorkout.sets}
+                  onChange={(e) => setNewWorkout({ ...newWorkout, sets: parseInt(e.target.value) || 0 })}
+                  className="rounded-xl h-12"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="font-bold">عدد التكرار</Label>
+                <Input
+                  type="number"
+                  value={newWorkout.reps}
+                  onChange={(e) => setNewWorkout({ ...newWorkout, reps: parseInt(e.target.value) || 0 })}
+                  className="rounded-xl h-12"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="font-bold">رابط يوتيوب (اختياري)</Label>
+              <Input
+                placeholder="https://youtube.com/..."
+                value={newWorkout.youtube_url}
+                onChange={(e) => setNewWorkout({ ...newWorkout, youtube_url: e.target.value })}
+                className="rounded-xl h-12"
+                dir="ltr"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="font-bold">ملاحظات (اختياري)</Label>
+              <Input
+                placeholder="أي ملاحظات إضافية..."
+                value={newWorkout.notes}
+                onChange={(e) => setNewWorkout({ ...newWorkout, notes: e.target.value })}
+                className="rounded-xl h-12"
+              />
+            </div>
+            
+            <button
+              onClick={handleAddWorkout}
+              disabled={addWorkoutMutation.isPending || !newWorkout.exercise_name}
+              className="w-full bg-gradient-to-l from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+            >
+              {addWorkoutMutation.isPending ? 'جاري الإضافة...' : 'إضافة التمرين'}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Fixed Bottom Button */}
       {selectedTrainee && (
-        <div className="fixed bottom-6 left-6 right-6 max-w-md mx-auto">
-          <button
-            onClick={handleAddWorkout}
-            disabled={addWorkoutMutation.isPending || !newWorkout.exercise_name}
-            className="w-full bg-yellow-400 text-black py-5 rounded-[2rem] font-black text-lg shadow-2xl flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
-            data-testid="button-add-workout"
-          >
-            <Plus size={24} />
-            {addWorkoutMutation.isPending ? 'جاري الإضافة...' : 'إضافة التمرين'}
-          </button>
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+          <div className="max-w-lg mx-auto">
+            <button
+              onClick={() => setIsAddDialogOpen(true)}
+              className="w-full bg-gradient-to-l from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all"
+            >
+              <Plus size={24} />
+              إضافة تمرين جديد
+            </button>
+          </div>
         </div>
       )}
-
-      <style>{`.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }`}</style>
     </div>
   );
 }
