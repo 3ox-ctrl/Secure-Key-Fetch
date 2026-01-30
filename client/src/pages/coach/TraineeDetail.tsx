@@ -5,12 +5,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
   ArrowRight, Phone, Calendar, Dumbbell, Utensils, Camera,
   MessageCircle, Trash2, Plus, CheckCircle2,
-  Droplets, Footprints, TrendingUp, RefreshCw, Youtube, AlertTriangle, Scale, Settings, User, Key
+  Droplets, Footprints, TrendingUp, RefreshCw, Youtube, AlertTriangle, 
+  Scale, Settings, User, Key, Home, MoreHorizontal, Edit, ChevronLeft,
+  Flame, Target, Clock, XCircle, Image as ImageIcon
 } from 'lucide-react';
 import { useLocation, useParams } from 'wouter';
 import { DAYS_AR, MEAL_TYPES_AR } from '@shared/types';
@@ -18,20 +20,18 @@ import type { Trainee, Workout, Meal, DailyLog, ProgressPhoto } from '@shared/ty
 
 export default function TraineeDetail() {
   const { id } = useParams<{ id: string }>();
-  const { user, coachTheme } = useAuth();
+  const { coachTheme } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  // isDark removed - light mode only
-  const [activeTab, setActiveTab] = useState('overview');
-  const [selectedMealDay, setSelectedMealDay] = useState(new Date().getDay());
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [isEditingCalories, setIsEditingCalories] = useState(false);
-  const [calorieLimit, setCalorieLimit] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState('home');
+  const [selectedDay, setSelectedDay] = useState(new Date().getDay());
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'info' | 'renew' | 'calories' | 'delete'>('info');
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editPassword, setEditPassword] = useState('');
   const [renewMonths, setRenewMonths] = useState(1);
-  const [detailsTab, setDetailsTab] = useState<'info' | 'renew' | 'delete'>('info');
+  const [calorieLimit, setCalorieLimit] = useState<number | null>(null);
 
   const { data: trainee, isLoading } = useQuery<Trainee & { 
     daily_logs?: DailyLog[];
@@ -72,8 +72,8 @@ export default function TraineeDetail() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/coach/trainees/${id}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/coach/trainees'] });
-      setIsDetailsOpen(false);
-      toast({ title: 'تمام!', description: 'تم تجديد الاشتراك' });
+      setIsSettingsOpen(false);
+      toast({ title: 'تم بنجاح!', description: 'تم تجديد الاشتراك' });
     }
   });
 
@@ -94,7 +94,7 @@ export default function TraineeDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/coach/trainees/${id}`] });
-      setIsEditingCalories(false);
+      setIsSettingsOpen(false);
       toast({ title: 'تم!', description: 'تم تحديث الحد اليومي للسعرات' });
     }
   });
@@ -124,31 +124,35 @@ export default function TraineeDetail() {
   };
 
   const daysLeft = getDaysLeft();
-  const primaryColor = coachTheme?.primary_color || '#10B981';
-  const themeClass = 'bg-gray-50 text-gray-900';
-  const cardClass = 'bg-white border-gray-200 shadow-sm';
+  const isExpired = daysLeft <= 0;
+  const isExpiring = daysLeft > 0 && daysLeft <= 7;
 
-  const workoutsByDay = DAYS_AR.map((_, index) => 
-    workouts.filter(w => w.day_of_week === index)
-  );
-
-  const mealsByType = {
-    breakfast: meals.filter(m => m.meal_type === 'breakfast'),
-    lunch: meals.filter(m => m.meal_type === 'lunch'),
-    dinner: meals.filter(m => m.meal_type === 'dinner'),
-    snack: meals.filter(m => m.meal_type === 'snack')
-  };
-
-  const totalCalories = meals.reduce((sum, m) => sum + (m.calories || 0), 0);
-  const totalProtein = meals.reduce((sum, m) => sum + (m.protein || 0), 0);
+  const todayWorkouts = workouts.filter(w => w.day_of_week === selectedDay);
+  const todayMeals = meals.filter(m => m.day_of_week === selectedDay);
+  
+  const totalCalories = todayMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
+  const totalProtein = todayMeals.reduce((sum, m) => sum + (m.protein || 0), 0);
+  const totalCarbs = todayMeals.reduce((sum, m) => sum + (m.carbs || 0), 0);
+  const totalFat = todayMeals.reduce((sum, m) => sum + (m.fats || 0), 0);
 
   const todayLog = trainee?.daily_logs?.[0];
 
+  const openSettings = (tab: 'info' | 'renew' | 'calories' | 'delete') => {
+    if (trainee) {
+      setEditName(trainee.name);
+      setEditPhone(trainee.phone);
+      setEditPassword('');
+      setCalorieLimit(trainee.daily_calorie_limit || null);
+    }
+    setSettingsTab(tab);
+    setIsSettingsOpen(true);
+  };
+
   if (isLoading) {
     return (
-      <div className={`min-h-screen ${themeClass} flex items-center justify-center`}>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
         <div className="text-center">
-          <div className="h-16 w-16 rounded-[2rem] bg-yellow-400 animate-pulse mx-auto mb-4" />
+          <div className="h-16 w-16 rounded-2xl bg-yellow-400 animate-pulse mx-auto mb-4" />
           <p className="text-gray-500 font-bold">جاري التحميل...</p>
         </div>
       </div>
@@ -157,12 +161,13 @@ export default function TraineeDetail() {
 
   if (!trainee) {
     return (
-      <div className={`min-h-screen ${themeClass} flex items-center justify-center`}>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
         <div className="text-center">
-          <p className="text-gray-500 font-bold">المتدرب غير موجود</p>
+          <XCircle className="h-16 w-16 mx-auto mb-4 text-red-400" />
+          <p className="text-gray-500 font-bold mb-4">المتدرب غير موجود</p>
           <button 
             onClick={() => setLocation('/coach')} 
-            className="mt-4 bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black"
+            className="bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black"
           >
             رجوع
           </button>
@@ -172,387 +177,159 @@ export default function TraineeDetail() {
   }
 
   return (
-    <div className={`min-h-screen font-sans transition-colors duration-500 ${themeClass}`} dir="rtl">
-      <div className="max-w-md mx-auto px-5 pt-6 min-h-screen overflow-y-auto pb-32">
-        
-        {/* Header */}
-        <div className="flex justify-between items-center pt-2 px-1 mb-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
+      {/* Header */}
+      <header className={`bg-gradient-to-l ${isExpired ? 'from-red-400 via-red-500 to-red-600 text-white' : isExpiring ? 'from-yellow-400 via-yellow-500 to-amber-500 text-black' : 'from-emerald-400 via-emerald-500 to-emerald-600 text-white'}`}>
+        <div className="max-w-lg mx-auto px-4 py-5">
+          <div className="flex items-center justify-between mb-4">
             <button 
               onClick={() => setLocation('/coach')} 
-              className={`${cardClass} p-3 rounded-2xl border`}
-              data-testid="button-back"
+              className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
             >
               <ArrowRight size={20} />
             </button>
-            <div>
-              <h1 className="font-black text-xl">{trainee.name}</h1>
-              <p className="text-[10px] text-gray-500 font-bold flex items-center gap-1">
-                <Phone size={10} />
-                <span dir="ltr">{trainee.phone}</span>
-              </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => sendWhatsApp(`مرحباً ${trainee.name}!`)}
+                className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
+              >
+                <MessageCircle size={18} />
+              </button>
+              <button
+                onClick={() => openSettings('info')}
+                className={`w-10 h-10 rounded-xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center`}
+              >
+                <Settings size={18} />
+              </button>
             </div>
           </div>
-        </div>
-
-        {/* Profile Card */}
-        <div className={`${cardClass} p-6 rounded-[2.5rem] border mb-6`}>
-          <div className="flex items-center gap-4 mb-4">
-            <div 
-              className="w-20 h-20 rounded-[2rem] flex items-center justify-center text-white font-black text-3xl border-4 border-yellow-400"
-              style={{ backgroundColor: primaryColor }}
-            >
+          
+          <div className="flex items-center gap-4">
+            <div className={`w-16 h-16 rounded-2xl ${isExpiring ? 'bg-black/10' : 'bg-white/20'} backdrop-blur flex items-center justify-center font-black text-2xl border-2 ${isExpiring ? 'border-black/20' : 'border-white/30'}`}>
               {trainee.name.charAt(0)}
             </div>
             <div className="flex-1">
-              <h2 className="font-black text-2xl mb-1">{trainee.name}</h2>
-              <div className="flex items-center gap-2">
-                <Badge className={`rounded-xl px-3 py-1 ${daysLeft <= 0 ? 'bg-red-500' : daysLeft <= 7 ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
-                  {daysLeft <= 0 ? 'منتهي' : `${daysLeft} يوم متبقي`}
+              <h1 className="text-2xl font-black">{trainee.name}</h1>
+              <div className="flex items-center gap-3 mt-1">
+                <span className={`text-sm ${isExpiring ? 'text-black/60' : 'text-white/70'}`} dir="ltr">{trainee.phone}</span>
+                <Badge className={`rounded-lg px-2 py-0.5 text-xs ${isExpiring ? 'bg-black/20 text-black' : 'bg-white/20 text-white'}`}>
+                  {isExpired ? 'منتهي' : `${daysLeft} يوم`}
                 </Badge>
               </div>
             </div>
           </div>
-          
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            <button
-              onClick={() => sendWhatsApp(`مرحباً ${trainee.name}!`)}
-              className="bg-green-500 text-white p-4 rounded-2xl flex flex-col items-center gap-2"
-              data-testid="button-whatsapp"
-            >
-              <MessageCircle size={24} />
-              <span className="text-[10px] font-black">واتساب</span>
-            </button>
-            
-            <Dialog open={isDetailsOpen} onOpenChange={(open) => {
-              setIsDetailsOpen(open);
-              if (open) {
-                setEditName(trainee.name);
-                setEditPhone(trainee.phone);
-                setEditPassword('');
-                setDetailsTab('info');
-              }
-            }}>
-              <DialogTrigger asChild>
-                <button className="bg-yellow-400 text-black p-4 rounded-2xl flex flex-col items-center gap-2" data-testid="button-details">
-                  <Settings size={24} />
-                  <span className="text-[10px] font-black">التفاصيل</span>
-                </button>
-              </DialogTrigger>
-              <DialogContent className="rounded-[2rem] bg-white max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="font-black text-xl">تفاصيل المتدرب</DialogTitle>
-                  <DialogDescription>تعديل بيانات المتدرب</DialogDescription>
-                </DialogHeader>
-                
-                {/* Tabs */}
-                <div className="flex bg-gray-100 p-1 rounded-xl gap-1 mb-4">
-                  <button
-                    onClick={() => setDetailsTab('info')}
-                    className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${detailsTab === 'info' ? 'bg-white shadow-sm' : 'text-gray-500'}`}
-                  >
-                    البيانات
-                  </button>
-                  <button
-                    onClick={() => setDetailsTab('renew')}
-                    className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${detailsTab === 'renew' ? 'bg-white shadow-sm' : 'text-gray-500'}`}
-                  >
-                    التجديد
-                  </button>
-                  <button
-                    onClick={() => setDetailsTab('delete')}
-                    className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${detailsTab === 'delete' ? 'bg-red-100 text-red-600' : 'text-gray-500'}`}
-                  >
-                    الحذف
-                  </button>
-                </div>
-
-                {/* Info Tab */}
-                {detailsTab === 'info' && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="font-bold flex items-center gap-2">
-                        <User size={16} />
-                        اسم المتدرب
-                      </Label>
-                      <Input
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
-                        className="rounded-2xl h-12"
-                        data-testid="input-edit-name"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-bold flex items-center gap-2">
-                        <Phone size={16} />
-                        رقم الهاتف
-                      </Label>
-                      <Input
-                        value={editPhone}
-                        onChange={(e) => setEditPhone(e.target.value)}
-                        className="rounded-2xl h-12"
-                        dir="ltr"
-                        data-testid="input-edit-phone"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-bold flex items-center gap-2">
-                        <Key size={16} />
-                        كلمة المرور الجديدة
-                      </Label>
-                      <Input
-                        type="password"
-                        value={editPassword}
-                        onChange={(e) => setEditPassword(e.target.value)}
-                        placeholder="اتركه فارغاً للإبقاء على القديمة"
-                        className="rounded-2xl h-12"
-                        data-testid="input-edit-password"
-                      />
-                    </div>
-                    <button
-                      onClick={() => {
-                        const updates: any = {};
-                        if (editName !== trainee.name) updates.name = editName;
-                        if (editPhone !== trainee.phone) updates.phone = editPhone;
-                        if (editPassword) updates.password = editPassword;
-                        if (Object.keys(updates).length > 0) {
-                          updateTraineeMutation.mutate(updates);
-                        }
-                      }}
-                      disabled={updateTraineeMutation.isPending}
-                      className="w-full bg-yellow-400 text-black py-4 rounded-2xl font-black"
-                      data-testid="button-save-info"
-                    >
-                      {updateTraineeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-                    </button>
-                  </div>
-                )}
-
-                {/* Renew Tab */}
-                {detailsTab === 'renew' && (
-                  <div className="space-y-4">
-                    <div className="bg-yellow-50 p-4 rounded-2xl text-center mb-4">
-                      <p className="text-sm text-gray-600">الاشتراك الحالي ينتهي في</p>
-                      <p className="font-black text-xl">{new Date(trainee.subscription_end).toLocaleDateString('ar-IQ')}</p>
-                      <Badge className={`mt-2 ${daysLeft <= 0 ? 'bg-red-500' : daysLeft <= 7 ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
-                        {daysLeft <= 0 ? 'منتهي' : `${daysLeft} يوم متبقي`}
-                      </Badge>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-bold flex items-center gap-2">
-                        <RefreshCw size={16} />
-                        عدد أشهر التجديد
-                      </Label>
-                      <Input
-                        type="number"
-                        min="1"
-                        value={renewMonths}
-                        onChange={(e) => setRenewMonths(parseInt(e.target.value) || 1)}
-                        className="rounded-2xl h-12"
-                        data-testid="input-renew-months"
-                      />
-                    </div>
-                    <button
-                      onClick={() => renewMutation.mutate(renewMonths)}
-                      disabled={renewMutation.isPending}
-                      className="w-full bg-emerald-500 text-white py-4 rounded-2xl font-black"
-                      data-testid="button-confirm-renew"
-                    >
-                      {renewMutation.isPending ? 'جاري التجديد...' : 'تجديد الاشتراك'}
-                    </button>
-                  </div>
-                )}
-
-                {/* Delete Tab */}
-                {detailsTab === 'delete' && (
-                  <div className="space-y-4">
-                    <div className="bg-red-50 p-4 rounded-2xl text-center">
-                      <AlertTriangle className="mx-auto text-red-500 mb-2" size={40} />
-                      <p className="font-black text-red-600 text-lg">تحذير!</p>
-                      <p className="text-sm text-gray-600 mt-2">سيتم حذف جميع بيانات المتدرب بما في ذلك:</p>
-                      <ul className="text-xs text-gray-500 mt-2 space-y-1">
-                        <li>• التمارين والوجبات</li>
-                        <li>• صور التقدم</li>
-                        <li>• السجل اليومي</li>
-                      </ul>
-                    </div>
-                    <button
-                      onClick={() => deleteMutation.mutate()}
-                      disabled={deleteMutation.isPending}
-                      className="w-full bg-red-500 text-white py-4 rounded-2xl font-black"
-                      data-testid="button-confirm-delete"
-                    >
-                      {deleteMutation.isPending ? 'جاري الحذف...' : `حذف ${trainee.name} نهائياً`}
-                    </button>
-                  </div>
-                )}
-              </DialogContent>
-            </Dialog>
-          </div>
         </div>
+      </header>
 
-        {/* Tabs */}
-        <div className="flex bg-gray-100 p-1.5 rounded-2xl gap-2 mb-6">
-          {[
-            { id: 'overview', label: 'نظرة عامة' },
-            { id: 'workout', label: 'التمارين' },
-            { id: 'meals', label: 'الوجبات' },
-            { id: 'photos', label: 'الصور' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 py-3 rounded-xl font-black text-sm transition-all ${activeTab === tab.id ? 'bg-yellow-400 text-black shadow-md' : 'text-gray-500'}`}
-              data-testid={`tab-${tab.id}`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      {/* Main Content */}
+      <div className="max-w-lg mx-auto px-4 py-5 pb-24">
+        
+        {/* Home Tab */}
+        {activeTab === 'home' && (
+          <div className="space-y-5">
+            {/* Quick Stats */}
+            <div className="grid grid-cols-4 gap-3">
+              <div className="bg-white rounded-2xl p-3 text-center border border-gray-200 shadow-sm">
+                <Dumbbell className="mx-auto text-yellow-500 mb-1" size={20} />
+                <p className="text-xl font-black">{workouts.length}</p>
+                <p className="text-[9px] text-gray-500 font-bold">تمرين</p>
+              </div>
+              <div className="bg-white rounded-2xl p-3 text-center border border-gray-200 shadow-sm">
+                <Utensils className="mx-auto text-orange-500 mb-1" size={20} />
+                <p className="text-xl font-black">{meals.length}</p>
+                <p className="text-[9px] text-gray-500 font-bold">وجبة</p>
+              </div>
+              <div className="bg-white rounded-2xl p-3 text-center border border-gray-200 shadow-sm">
+                <Flame className="mx-auto text-red-500 mb-1" size={20} />
+                <p className="text-xl font-black">{totalCalories}</p>
+                <p className="text-[9px] text-gray-500 font-bold">سعرة</p>
+              </div>
+              <div className="bg-white rounded-2xl p-3 text-center border border-gray-200 shadow-sm">
+                <Target className="mx-auto text-indigo-500 mb-1" size={20} />
+                <p className="text-xl font-black">{totalProtein}g</p>
+                <p className="text-[9px] text-gray-500 font-bold">بروتين</p>
+              </div>
+            </div>
 
-        {/* نظرة عامة */}
-        {activeTab === 'overview' && (
-          <div className="space-y-4">
+            {/* Today's Activity */}
             {todayLog && (
-              <div className={`${cardClass} p-5 rounded-[2.5rem] border`}>
+              <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
                 <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                  <TrendingUp className="text-yellow-400" size={20} />
+                  <TrendingUp className="text-yellow-500" size={20} />
                   نشاط اليوم
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-blue-500/10 p-4 rounded-2xl text-center">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-blue-50 p-4 rounded-2xl text-center">
                     <Droplets className="mx-auto text-blue-500 mb-2" size={24} />
-                    <p className="text-2xl font-black">{((todayLog.water_intake || 0) / 1000).toFixed(1)}</p>
-                    <p className="text-[10px] text-gray-500 font-bold">لتر ماء</p>
+                    <p className="text-2xl font-black text-blue-600">{((todayLog.water_intake || 0) / 1000).toFixed(1)}</p>
+                    <p className="text-xs text-gray-500 font-bold">لتر ماء</p>
                   </div>
-                  <div className="bg-emerald-500/10 p-4 rounded-2xl text-center">
+                  <div className="bg-emerald-50 p-4 rounded-2xl text-center">
                     <Footprints className="mx-auto text-emerald-500 mb-2" size={24} />
-                    <p className="text-2xl font-black">{(todayLog.steps || 0).toLocaleString()}</p>
-                    <p className="text-[10px] text-gray-500 font-bold">خطوة</p>
+                    <p className="text-2xl font-black text-emerald-600">{(todayLog.steps || 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-500 font-bold">خطوة</p>
                   </div>
-                  <div className="bg-yellow-500/10 p-4 rounded-2xl text-center">
+                  <div className="bg-yellow-50 p-4 rounded-2xl text-center">
                     <Dumbbell className="mx-auto text-yellow-500 mb-2" size={24} />
-                    <p className="text-2xl font-black">{todayLog.workout_completed ? 'مكتمل' : 'غير مكتمل'}</p>
-                    <p className="text-[10px] text-gray-500 font-bold">التمرين</p>
+                    <p className="text-lg font-black text-yellow-600">{todayLog.workout_completed ? 'مكتمل' : 'غير مكتمل'}</p>
+                    <p className="text-xs text-gray-500 font-bold">التمرين</p>
                   </div>
-                  <div className="bg-orange-500/10 p-4 rounded-2xl text-center">
+                  <div className="bg-orange-50 p-4 rounded-2xl text-center">
                     <Utensils className="mx-auto text-orange-500 mb-2" size={24} />
-                    <p className="text-2xl font-black">{todayLog.meals_completed || 0}</p>
-                    <p className="text-[10px] text-gray-500 font-bold">وجبات</p>
+                    <p className="text-2xl font-black text-orange-600">{todayLog.meals_completed || 0}</p>
+                    <p className="text-xs text-gray-500 font-bold">وجبات مكتملة</p>
                   </div>
                 </div>
               </div>
             )}
 
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border`}>
-              <h3 className="font-black text-lg mb-4">ملخص الخطة</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-500">عدد التمارين</span>
-                  <span className="font-black">{workouts.length} تمرين</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-500">عدد الوجبات</span>
-                  <span className="font-black">{meals.length} وجبة</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-500">السعرات اليومية</span>
-                  <span className="font-black text-orange-500">{totalCalories} سعرة</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-500">البروتين اليومي</span>
-                  <span className="font-black text-red-500">{totalProtein} غرام</span>
-                </div>
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-gray-500">الحد اليومي للسعرات</span>
-                  <div className="flex items-center gap-2">
-                    {trainee.daily_calorie_limit ? (
-                      <span className="font-black text-emerald-500">{trainee.daily_calorie_limit} سعرة</span>
-                    ) : (
-                      <span className="text-gray-400">غير محدد</span>
-                    )}
-                    <Dialog open={isEditingCalories} onOpenChange={(open) => {
-                      setIsEditingCalories(open);
-                      if (open) setCalorieLimit(trainee.daily_calorie_limit || null);
-                    }}>
-                      <DialogTrigger asChild>
-                        <button className="text-yellow-500 hover:text-yellow-600 text-xs font-bold" data-testid="button-edit-calorie-limit">
-                          تعديل
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="rounded-[2rem] bg-white">
-                        <DialogHeader>
-                          <DialogTitle className="font-black text-xl">الحد اليومي للسعرات</DialogTitle>
-                          <DialogDescription>حدد الحد الأقصى للسعرات اليومية للمتدرب</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label className="font-bold">الحد الأقصى (سعرة)</Label>
-                            <Input
-                              type="number"
-                              min="0"
-                              placeholder="مثال: 2000"
-                              value={calorieLimit || ''}
-                              onChange={(e) => setCalorieLimit(e.target.value ? parseInt(e.target.value) : null)}
-                              className="rounded-2xl h-12"
-                              data-testid="input-calorie-limit"
-                            />
-                            <p className="text-xs text-gray-500">اتركه فارغاً لإزالة الحد</p>
-                          </div>
-                          <button
-                            onClick={() => calorieLimitMutation.mutate(calorieLimit)}
-                            disabled={calorieLimitMutation.isPending}
-                            className="w-full bg-yellow-400 text-black py-4 rounded-2xl font-black"
-                            data-testid="button-save-calorie-limit"
-                          >
-                            {calorieLimitMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
-                          </button>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+            {/* Calorie Limit */}
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center">
+                    <Flame className="text-white" size={24} />
+                  </div>
+                  <div>
+                    <p className="font-black">الحد اليومي للسعرات</p>
+                    <p className="text-sm text-gray-500">
+                      {trainee.daily_calorie_limit ? `${trainee.daily_calorie_limit} سعرة` : 'غير محدد'}
+                    </p>
                   </div>
                 </div>
+                <button
+                  onClick={() => openSettings('calories')}
+                  className="bg-gray-100 text-gray-600 px-4 py-2 rounded-xl font-bold text-sm"
+                >
+                  تعديل
+                </button>
               </div>
             </div>
 
-            {/* سجل الوزن */}
-            <div className={`${cardClass} p-5 rounded-[2.5rem] border`}>
+            {/* Weight Log */}
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
               <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                <Scale className="text-purple-500" size={20} />
+                <Scale className="text-indigo-500" size={20} />
                 سجل الوزن
               </h3>
               {weightLogs.length > 0 ? (
-                <div className="space-y-3">
-                  {weightLogs.slice(0, 5).map((log, idx) => (
-                    <div key={log.id} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                <div className="space-y-2">
+                  {weightLogs.slice(0, 3).map((log) => (
+                    <div key={log.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${idx === 0 ? 'bg-purple-500 text-white' : 'bg-purple-100 text-purple-600'}`}>
-                          <Scale size={18} />
+                        <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                          <Scale className="text-indigo-500" size={18} />
                         </div>
                         <div>
-                          <p className="font-black text-lg">{log.weight} <span className="text-xs text-gray-500">كجم</span></p>
-                          <p className="text-[10px] text-gray-400">{new Date(log.logged_at).toLocaleDateString('ar-IQ')}</p>
+                          <p className="font-black">{log.weight} كغم</p>
+                          <p className="text-xs text-gray-500">{new Date(log.logged_at).toLocaleDateString('ar-IQ')}</p>
                         </div>
                       </div>
-                      {idx === 0 && <Badge className="bg-purple-100 text-purple-700 border-0">الأحدث</Badge>}
+                      {log.notes && (
+                        <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-lg">{log.notes}</span>
+                      )}
                     </div>
                   ))}
-                  {weightLogs.length > 1 && (
-                    <div className="pt-2 border-t border-gray-100">
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-500">التغيير</span>
-                        {(() => {
-                          const change = weightLogs[0].weight - weightLogs[weightLogs.length > 5 ? 4 : weightLogs.length - 1].weight;
-                          const isPositive = change > 0;
-                          return (
-                            <span className={`font-black ${isPositive ? 'text-red-500' : 'text-green-500'}`}>
-                              {isPositive ? '+' : ''}{change.toFixed(1)} كجم
-                            </span>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="text-center py-6">
@@ -561,275 +338,535 @@ export default function TraineeDetail() {
                 </div>
               )}
             </div>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => openSettings('renew')}
+                className="bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+              >
+                <RefreshCw size={24} />
+                <span className="text-sm font-black">تجديد الاشتراك</span>
+              </button>
+              <button
+                onClick={() => openSettings('delete')}
+                className="bg-gradient-to-br from-red-400 to-red-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+              >
+                <Trash2 size={24} />
+                <span className="text-sm font-black">حذف المتدرب</span>
+              </button>
+            </div>
           </div>
         )}
 
-        {/* التمارين */}
-        {activeTab === 'workout' && (
-          <div className="space-y-4">
-            {workouts.length === 0 ? (
-              <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
-                <Dumbbell className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
-                <p className="text-gray-500 font-bold">لا يوجد تمارين</p>
-                <button 
-                  onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
-                  className="mt-4 bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black inline-flex items-center gap-2"
-                  data-testid="button-add-workout"
-                >
-                  <Plus size={18} />
-                  إضافة تمارين
-                </button>
+        {/* Workouts Tab */}
+        {activeTab === 'workouts' && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-black">التمارين</h2>
+                <p className="text-gray-500 text-sm">{workouts.length} تمرين</p>
               </div>
-            ) : (
-              DAYS_AR.map((day, index) => {
-                const dayWorkouts = workoutsByDay[index];
-                if (dayWorkouts.length === 0) return null;
-                return (
-                  <div key={index} className={`${cardClass} p-5 rounded-[2.5rem] border`}>
-                    <h3 className="font-black text-lg mb-4 flex items-center gap-2">
-                      <Calendar className="text-yellow-400" size={20} />
-                      {day}
-                    </h3>
-                    <div className="space-y-3">
-                      {dayWorkouts.map((workout, i) => (
-                        <div key={workout.id} className="flex items-center gap-4 p-3 bg-gray-100 rounded-2xl">
-                          <span className="bg-yellow-400 text-black w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm">
-                            {i + 1}
-                          </span>
-                          <div className="flex-1">
-                            <p className="font-black">{workout.exercise_name}</p>
-                            <p className="text-[10px] text-gray-500">{workout.sets} جولات × {workout.reps}</p>
-                          </div>
-                          {workout.youtube_url && (
-                            <button 
-                              onClick={() => window.open(workout.youtube_url, '_blank')}
-                              className="bg-red-500/10 text-red-500 p-2 rounded-xl"
-                            >
-                              <Youtube size={16} />
-                            </button>
-                          )}
-                          {workout.is_completed && <CheckCircle2 className="text-green-500" size={20} />}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        )}
+              <button
+                onClick={() => setLocation(`/coach/trainee/${id}/workouts/edit`)}
+                className="bg-yellow-400 text-black px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
+              >
+                <Edit size={16} />
+                تعديل
+              </button>
+            </div>
 
-        {/* الوجبات */}
-        {activeTab === 'meals' && (
-          <div className="space-y-4">
-            {/* أيام الأسبوع */}
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            {/* Day Selector */}
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {DAYS_AR.map((day, index) => {
-                const dayMeals = meals.filter(m => m.day_of_week === index);
-                const isToday = index === new Date().getDay();
-                const isSelected = index === selectedMealDay;
-                const hasMeals = dayMeals.length > 0;
-                
+                const dayWorkouts = workouts.filter(w => w.day_of_week === index);
                 return (
                   <button
                     key={index}
-                    onClick={() => setSelectedMealDay(index)}
-                    className={`flex-shrink-0 px-4 py-3 rounded-2xl transition-all relative ${
-                      isSelected 
-                        ? 'bg-yellow-400 text-black shadow-lg shadow-yellow-400/30' 
-                        : isToday
-                          ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
-                          : hasMeals
-                            ? 'bg-white text-gray-700 border border-gray-200 shadow-sm'
-                            : 'bg-gray-100 text-gray-400 border border-gray-200'
+                    onClick={() => setSelectedDay(index)}
+                    className={`flex-shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
+                      selectedDay === index
+                        ? 'bg-yellow-400 text-black'
+                        : 'bg-white text-gray-500 border border-gray-200'
                     }`}
-                    data-testid={`button-meal-day-${index}`}
                   >
-                    <div className="text-center">
-                      <p className={`text-[10px] font-bold ${isSelected ? 'text-black/60' : 'text-gray-400'}`}>
-                        {isToday ? 'اليوم' : ''}
-                      </p>
-                      <p className="font-black text-sm">{day}</p>
-                      {hasMeals && (
-                        <div className={`mt-1 text-[10px] font-bold ${isSelected ? 'text-black/80' : 'text-gray-500'}`}>
-                          {dayMeals.length} وجبة
-                        </div>
-                      )}
-                    </div>
+                    {day}
+                    {dayWorkouts.length > 0 && (
+                      <span className={`mr-1 text-xs ${selectedDay === index ? 'text-black/60' : 'text-gray-400'}`}>
+                        ({dayWorkouts.length})
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            {/* ملخص اليوم */}
-            {(() => {
-              const selectedDayMeals = meals.filter(m => m.day_of_week === selectedMealDay);
-              const dayExtraMeals = extraMeals.filter(em => {
-                const dateStr = em.logged_at || em.created_at;
-                if (!dateStr) return false;
-                const date = new Date(dateStr);
-                return date.getDay() === selectedMealDay;
-              });
-              const totalCalories = selectedDayMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
-              const extraCalories = dayExtraMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
-
-              return (
-                <>
-                  <div className="bg-white rounded-3xl p-4 border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-gray-500 text-xs">وجبات يوم {DAYS_AR[selectedMealDay]}</p>
-                        <p className="text-gray-800 font-black text-2xl">{selectedDayMeals.length} وجبة</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-gray-500 text-xs">السعرات المخططة</p>
-                        <p className="text-orange-500 font-black text-2xl">{totalCalories}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-gray-500 text-xs">سعرات إضافية</p>
-                        <p className="text-red-500 font-black text-2xl">{extraCalories}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* وجبات اليوم المختار */}
-                  {selectedDayMeals.length === 0 ? (
-                    <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
-                      <Utensils className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
-                      <p className="text-gray-500 font-bold">لا يوجد وجبات ليوم {DAYS_AR[selectedMealDay]}</p>
-                      <button 
-                        onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
-                        className="mt-4 bg-yellow-400 text-black px-6 py-3 rounded-2xl font-black inline-flex items-center gap-2"
-                        data-testid="button-add-meals"
-                      >
-                        <Plus size={18} />
-                        إضافة وجبات
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {selectedDayMeals.map((meal, index) => (
-                        <div key={meal.id} className={`${cardClass} p-5 rounded-3xl border ${meal.is_completed ? 'border-green-200 bg-green-50' : ''}`}>
-                          <div className="flex items-center gap-4">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${
-                              meal.is_completed ? 'bg-green-500 text-white' : 'bg-yellow-400 text-black'
-                            }`}>
-                              {meal.is_completed ? <CheckCircle2 size={20} /> : index + 1}
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex justify-between items-start mb-1">
-                                <p className="font-black text-lg">{meal.name}</p>
-                                <Badge className="bg-orange-500 text-white rounded-xl">{meal.calories} سعرة</Badge>
-                              </div>
-                              <Badge className="bg-yellow-400 text-black text-[10px]">
-                                {MEAL_TYPES_AR[meal.meal_type as keyof typeof MEAL_TYPES_AR]}
-                              </Badge>
-                              {meal.ingredients && (
-                                <p className="text-[11px] text-gray-500 mt-2">{meal.ingredients}</p>
-                              )}
-                              <div className="flex gap-4 mt-2 text-[10px]">
-                                <span className="text-red-500 font-bold">بروتين: {meal.protein}غ</span>
-                                <span className="text-yellow-500 font-bold">كارب: {meal.carbs}غ</span>
-                                <span className="text-blue-500 font-bold">دهون: {meal.fats}غ</span>
-                              </div>
-                            </div>
-                          </div>
+            {/* Workouts List */}
+            {todayWorkouts.length > 0 ? (
+              <div className="space-y-3">
+                {todayWorkouts.map((workout) => (
+                  <div key={workout.id} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center">
+                          <Dumbbell className="text-black" size={24} />
                         </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* الأكلات الخارجية لليوم */}
-                  <div className={`${cardClass} p-5 rounded-[2.5rem] border border-orange-500/30`}>
-                    <h3 className="font-black text-lg mb-4 flex items-center gap-2 text-orange-500">
-                      <AlertTriangle size={20} />
-                      أكلات خارجية ليوم {DAYS_AR[selectedMealDay]} ({dayExtraMeals.length})
-                    </h3>
-                    <p className="text-[11px] text-gray-500 mb-4">أكلات سجلها المتدرب خارج الخطة</p>
-                    {dayExtraMeals.length === 0 ? (
-                      <p className="text-gray-400 text-center py-4">لا يوجد أكلات خارجية لهذا اليوم</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {dayExtraMeals.map((meal) => {
-                          const dateStr = meal.logged_at || meal.created_at;
-                          const date = dateStr ? new Date(dateStr) : null;
-                          const formattedDate = date && !isNaN(date.getTime()) 
-                            ? date.toLocaleDateString('ar-IQ') 
-                            : 'غير محدد';
-                          return (
-                            <div key={meal.id} className="flex justify-between items-center p-3 bg-orange-500/10 rounded-xl">
-                              <div>
-                                <p className="font-bold text-sm">{meal.name}</p>
-                                <p className="text-[10px] text-gray-500">{formattedDate}</p>
-                              </div>
-                              <Badge className="bg-orange-500 text-white">{meal.calories} سعرة</Badge>
-                            </div>
-                          );
-                        })}
+                        <div>
+                          <p className="font-black">{workout.exercise_name}</p>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                </>
-              );
-            })()}
-          </div>
-        )}
-
-        {/* صور التقدم */}
-        {activeTab === 'photos' && (
-          <div className="space-y-4">
-            {progressPhotos.length === 0 ? (
-              <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
-                <Camera className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
-                <p className="text-gray-500 font-bold">لا يوجد صور تقدم</p>
-                <p className="text-xs text-gray-400 mt-1">المتدرب لم يرفع صور بعد</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-4">
-                {progressPhotos.map((photo) => (
-                  <div key={photo.id} className={`${cardClass} rounded-[2rem] border overflow-hidden`}>
-                    <img 
-                      src={photo.photo_url} 
-                      alt="Progress" 
-                      className="w-full h-48 object-cover"
-                    />
-                    <div className="p-3">
-                      <p className="text-[10px] text-gray-500 font-bold">
-                        {new Date(photo.created_at).toLocaleDateString('ar-IQ')}
-                      </p>
-                      {photo.weight && (
-                        <p className="font-black">{photo.weight} كغم</p>
+                    </div>
+                    <div className="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                      {workout.sets && (
+                        <span className="flex items-center gap-1">
+                          <span className="font-black text-yellow-600">{workout.sets}</span> مجموعات
+                        </span>
+                      )}
+                      {workout.reps && (
+                        <span className="flex items-center gap-1">
+                          <span className="font-black text-yellow-600">{workout.reps}</span> تكرار
+                        </span>
                       )}
                     </div>
+                    {workout.youtube_url && (
+                      <a 
+                        href={workout.youtube_url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="mt-3 flex items-center gap-2 text-red-500 text-sm font-bold"
+                      >
+                        <Youtube size={16} />
+                        شاهد الفيديو
+                      </a>
+                    )}
+                    {workout.notes && (
+                      <p className="mt-2 text-sm text-gray-500 bg-gray-50 p-2 rounded-lg">{workout.notes}</p>
+                    )}
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl p-10 text-center border border-gray-200">
+                <Dumbbell className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                <p className="text-gray-500 font-bold">لا يوجد تمارين لهذا اليوم</p>
+                <button
+                  onClick={() => setLocation(`/coach/trainee/${id}/workouts/edit`)}
+                  className="mt-4 bg-yellow-400 text-black px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
+                >
+                  <Plus size={16} />
+                  إضافة تمارين
+                </button>
               </div>
             )}
           </div>
         )}
+
+        {/* Meals Tab */}
+        {activeTab === 'meals' && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-black">الوجبات</h2>
+                <p className="text-gray-500 text-sm">{meals.length} وجبة</p>
+              </div>
+              <button
+                onClick={() => setLocation(`/coach/trainee/${id}/meals/edit`)}
+                className="bg-orange-500 text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
+              >
+                <Edit size={16} />
+                تعديل
+              </button>
+            </div>
+
+            {/* Day Selector */}
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {DAYS_AR.map((day, index) => {
+                const dayMeals = meals.filter(m => m.day_of_week === index);
+                return (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedDay(index)}
+                    className={`flex-shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
+                      selectedDay === index
+                        ? 'bg-orange-500 text-white'
+                        : 'bg-white text-gray-500 border border-gray-200'
+                    }`}
+                  >
+                    {day}
+                    {dayMeals.length > 0 && (
+                      <span className={`mr-1 text-xs ${selectedDay === index ? 'text-white/70' : 'text-gray-400'}`}>
+                        ({dayMeals.length})
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Daily Macros */}
+            <div className="bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl p-4 text-white">
+              <p className="text-sm font-bold text-white/70 mb-2">{DAYS_AR[selectedDay]}</p>
+              <div className="grid grid-cols-4 gap-2 text-center">
+                <div>
+                  <p className="text-2xl font-black">{totalCalories}</p>
+                  <p className="text-xs text-white/70">سعرة</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-black">{totalProtein}g</p>
+                  <p className="text-xs text-white/70">بروتين</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-black">{totalCarbs}g</p>
+                  <p className="text-xs text-white/70">كارب</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-black">{totalFat}g</p>
+                  <p className="text-xs text-white/70">دهون</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Meals by Type */}
+            {todayMeals.length > 0 ? (
+              <div className="space-y-3">
+                {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map((type) => {
+                  const typeMeals = todayMeals.filter(m => m.meal_type === type);
+                  if (typeMeals.length === 0) return null;
+                  
+                  return (
+                    <div key={type} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                          type === 'breakfast' ? 'bg-yellow-100' :
+                          type === 'lunch' ? 'bg-orange-100' :
+                          type === 'dinner' ? 'bg-red-100' : 'bg-green-100'
+                        }`}>
+                          <Utensils className={`${
+                            type === 'breakfast' ? 'text-yellow-600' :
+                            type === 'lunch' ? 'text-orange-600' :
+                            type === 'dinner' ? 'text-red-600' : 'text-green-600'
+                          }`} size={16} />
+                        </div>
+                        <span className="font-black">{MEAL_TYPES_AR[type]}</span>
+                      </div>
+                      {typeMeals.map((meal) => (
+                        <div key={meal.id} className="py-2 border-t border-gray-100 first:border-0 first:pt-0">
+                          <p className="font-bold">{meal.name}</p>
+                          <div className="flex items-center gap-3 text-xs text-gray-500 mt-1">
+                            <span>{meal.calories} سعرة</span>
+                            <span>{meal.protein}g بروتين</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl p-10 text-center border border-gray-200">
+                <Utensils className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                <p className="text-gray-500 font-bold">لا يوجد وجبات لهذا اليوم</p>
+                <button
+                  onClick={() => setLocation(`/coach/trainee/${id}/meals/edit`)}
+                  className="mt-4 bg-orange-500 text-white px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
+                >
+                  <Plus size={16} />
+                  إضافة وجبات
+                </button>
+              </div>
+            )}
+
+            {/* Extra Meals */}
+            {extraMeals.length > 0 && (
+              <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="font-black text-lg mb-4 flex items-center gap-2">
+                  <AlertTriangle className="text-orange-500" size={20} />
+                  الأكلات الخارجية
+                </h3>
+                <div className="space-y-2">
+                  {extraMeals.slice(0, 5).map((meal) => (
+                    <div key={meal.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                      <div>
+                        <p className="font-bold">{meal.name}</p>
+                        <p className="text-xs text-gray-500">{new Date(meal.logged_at).toLocaleDateString('ar-IQ')}</p>
+                      </div>
+                      <span className="text-orange-500 font-black">{meal.calories} سعرة</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* More Tab */}
+        {activeTab === 'more' && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="text-2xl font-black">المزيد</h2>
+              <p className="text-gray-500 text-sm">صور التقدم وإعدادات أخرى</p>
+            </div>
+
+            {/* Progress Photos */}
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
+              <h3 className="font-black text-lg mb-4 flex items-center gap-2">
+                <Camera className="text-indigo-500" size={20} />
+                صور التقدم
+              </h3>
+              {progressPhotos.length > 0 ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {progressPhotos.map((photo) => (
+                    <div key={photo.id} className="relative aspect-square rounded-xl overflow-hidden">
+                      <img 
+                        src={photo.photo_url} 
+                        alt="Progress" 
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                        <p className="text-white text-xs font-bold">{new Date(photo.created_at).toLocaleDateString('ar-IQ')}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <ImageIcon className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                  <p className="text-gray-400 text-sm">لم يرفع المتدرب صور بعد</p>
+                </div>
+              )}
+            </div>
+
+            {/* Trainee Info */}
+            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
+              <h3 className="font-black text-lg mb-4 flex items-center gap-2">
+                <User className="text-yellow-500" size={20} />
+                معلومات المتدرب
+              </h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                  <span className="text-gray-500">الاسم</span>
+                  <span className="font-black">{trainee.name}</span>
+                </div>
+                <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                  <span className="text-gray-500">رقم الهاتف</span>
+                  <span className="font-black" dir="ltr">{trainee.phone}</span>
+                </div>
+                <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                  <span className="text-gray-500">تاريخ الانتهاء</span>
+                  <span className="font-black">{new Date(trainee.subscription_end).toLocaleDateString('ar-IQ')}</span>
+                </div>
+                <div className="flex items-center justify-between py-3">
+                  <span className="text-gray-500">الأيام المتبقية</span>
+                  <Badge className={`rounded-lg ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
+                    {isExpired ? 'منتهي' : `${daysLeft} يوم`}
+                  </Badge>
+                </div>
+              </div>
+              <button
+                onClick={() => openSettings('info')}
+                className="w-full mt-4 bg-yellow-400 text-black py-3 rounded-xl font-black flex items-center justify-center gap-2"
+              >
+                <Edit size={18} />
+                تعديل البيانات
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Fixed Bottom Actions */}
-      <div className="fixed bottom-6 left-6 right-6 max-w-md mx-auto">
-        <div className={`${cardClass} border rounded-[2rem] p-3 flex gap-3 shadow-2xl backdrop-blur-2xl`}>
-          <button
-            onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
-            className="flex-1 bg-yellow-400 text-black py-4 rounded-2xl font-black flex items-center justify-center gap-2"
-            data-testid="button-edit-workouts"
+      {/* Settings Dialog */}
+      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+        <DialogContent className="rounded-3xl bg-white max-w-md max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-black text-xl flex items-center gap-2">
+              {settingsTab === 'info' && <><User className="text-yellow-500" /> تعديل البيانات</>}
+              {settingsTab === 'renew' && <><RefreshCw className="text-emerald-500" /> تجديد الاشتراك</>}
+              {settingsTab === 'calories' && <><Flame className="text-orange-500" /> الحد اليومي للسعرات</>}
+              {settingsTab === 'delete' && <><Trash2 className="text-red-500" /> حذف المتدرب</>}
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Info Tab */}
+          {settingsTab === 'info' && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="font-bold">اسم المتدرب</Label>
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="rounded-xl h-12"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="font-bold">رقم الهاتف</Label>
+                <Input
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  className="rounded-xl h-12"
+                  dir="ltr"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="font-bold">كلمة المرور الجديدة</Label>
+                <Input
+                  type="password"
+                  value={editPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  placeholder="اتركه فارغاً للإبقاء على القديمة"
+                  className="rounded-xl h-12"
+                />
+              </div>
+              <button
+                onClick={() => {
+                  const updates: any = {};
+                  if (editName !== trainee.name) updates.name = editName;
+                  if (editPhone !== trainee.phone) updates.phone = editPhone;
+                  if (editPassword) updates.password = editPassword;
+                  if (Object.keys(updates).length > 0) {
+                    updateTraineeMutation.mutate(updates);
+                  }
+                  setIsSettingsOpen(false);
+                }}
+                disabled={updateTraineeMutation.isPending}
+                className="w-full bg-yellow-400 text-black py-4 rounded-xl font-black"
+              >
+                {updateTraineeMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+            </div>
+          )}
+
+          {/* Renew Tab */}
+          {settingsTab === 'renew' && (
+            <div className="space-y-4">
+              <div className="bg-emerald-50 p-4 rounded-2xl text-center">
+                <p className="text-sm text-gray-600">الاشتراك الحالي ينتهي في</p>
+                <p className="font-black text-xl mt-1">{new Date(trainee.subscription_end).toLocaleDateString('ar-IQ')}</p>
+                <Badge className={`mt-2 ${isExpired ? 'bg-red-500' : isExpiring ? 'bg-yellow-400 text-black' : 'bg-emerald-500'} text-white`}>
+                  {isExpired ? 'منتهي' : `${daysLeft} يوم متبقي`}
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                <Label className="font-bold">عدد أشهر التجديد</Label>
+                <div className="grid grid-cols-4 gap-2">
+                  {[1, 3, 6, 12].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setRenewMonths(m)}
+                      className={`py-3 rounded-xl font-black transition-all ${
+                        renewMonths === m 
+                          ? 'bg-emerald-500 text-white' 
+                          : 'bg-gray-100 text-gray-700'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={() => renewMutation.mutate(renewMonths)}
+                disabled={renewMutation.isPending}
+                className="w-full bg-emerald-500 text-white py-4 rounded-xl font-black"
+              >
+                {renewMutation.isPending ? 'جاري التجديد...' : `تجديد ${renewMonths} شهر`}
+              </button>
+            </div>
+          )}
+
+          {/* Calories Tab */}
+          {settingsTab === 'calories' && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="font-bold">الحد الأقصى للسعرات اليومية</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="مثال: 2000"
+                  value={calorieLimit || ''}
+                  onChange={(e) => setCalorieLimit(e.target.value ? parseInt(e.target.value) : null)}
+                  className="rounded-xl h-12"
+                />
+              </div>
+              <p className="text-sm text-gray-500">
+                سيتم تنبيه المتدرب عند تجاوز هذا الحد
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => calorieLimitMutation.mutate(null)}
+                  className="flex-1 bg-gray-200 text-gray-700 py-4 rounded-xl font-black"
+                >
+                  إزالة الحد
+                </button>
+                <button
+                  onClick={() => calorieLimitMutation.mutate(calorieLimit)}
+                  disabled={calorieLimitMutation.isPending}
+                  className="flex-1 bg-orange-500 text-white py-4 rounded-xl font-black"
+                >
+                  {calorieLimitMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Tab */}
+          {settingsTab === 'delete' && (
+            <div className="space-y-4">
+              <div className="bg-red-50 p-4 rounded-2xl text-center">
+                <AlertTriangle className="mx-auto text-red-500 mb-2" size={40} />
+                <p className="font-black text-red-600 text-lg">تحذير!</p>
+                <p className="text-sm text-gray-600 mt-2">سيتم حذف جميع بيانات المتدرب بما في ذلك:</p>
+                <ul className="text-xs text-gray-500 mt-2 space-y-1">
+                  <li>التمارين والوجبات</li>
+                  <li>صور التقدم</li>
+                  <li>السجل اليومي</li>
+                </ul>
+              </div>
+              <button
+                onClick={() => deleteMutation.mutate()}
+                disabled={deleteMutation.isPending}
+                className="w-full bg-red-500 text-white py-4 rounded-xl font-black"
+              >
+                {deleteMutation.isPending ? 'جاري الحذف...' : `حذف ${trainee.name} نهائياً`}
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+        <div className="max-w-lg mx-auto h-16 flex items-center justify-around px-4">
+          <button 
+            onClick={() => setActiveTab('home')} 
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'home' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
-            <Dumbbell size={18} />
-            تعديل التمارين
+            <Home size={22} strokeWidth={activeTab === 'home' ? 2.5 : 2} />
+            <span className="text-[10px] font-bold">الرئيسية</span>
           </button>
-          <button
-            onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
-            className="flex-1 bg-orange-500 text-white py-4 rounded-2xl font-black flex items-center justify-center gap-2"
-            data-testid="button-edit-meals"
+          <button 
+            onClick={() => setActiveTab('workouts')} 
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'workouts' ? 'text-yellow-500' : 'text-gray-400'}`}
           >
-            <Utensils size={18} />
-            تعديل الوجبات
+            <Dumbbell size={22} strokeWidth={activeTab === 'workouts' ? 2.5 : 2} />
+            <span className="text-[10px] font-bold">التمارين</span>
+          </button>
+          <button 
+            onClick={() => setActiveTab('meals')} 
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'meals' ? 'text-yellow-500' : 'text-gray-400'}`}
+          >
+            <Utensils size={22} strokeWidth={activeTab === 'meals' ? 2.5 : 2} />
+            <span className="text-[10px] font-bold">الوجبات</span>
+          </button>
+          <button 
+            onClick={() => setActiveTab('more')} 
+            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'more' ? 'text-yellow-500' : 'text-gray-400'}`}
+          >
+            <MoreHorizontal size={22} strokeWidth={activeTab === 'more' ? 2.5 : 2} />
+            <span className="text-[10px] font-bold">المزيد</span>
           </button>
         </div>
-      </div>
+      </nav>
     </div>
   );
 }
