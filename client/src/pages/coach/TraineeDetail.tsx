@@ -351,7 +351,7 @@ export default function TraineeDetail() {
                 <p className="text-gray-500 text-sm">{workouts.length} تمرين</p>
               </div>
               <button
-                onClick={() => setLocation(`/coach/trainee/${id}/workouts/edit`)}
+                onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
                 className="bg-yellow-400 text-black px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
               >
                 <Edit size={16} />
@@ -433,7 +433,7 @@ export default function TraineeDetail() {
                 <Dumbbell className="h-12 w-12 mx-auto mb-3 text-gray-300" />
                 <p className="text-gray-500 font-bold">لا يوجد تمارين لهذا اليوم</p>
                 <button
-                  onClick={() => setLocation(`/coach/trainee/${id}/workouts/edit`)}
+                  onClick={() => setLocation(`/coach/workout-builder?trainee=${id}`)}
                   className="mt-4 bg-yellow-400 text-black px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
                 >
                   <Plus size={16} />
@@ -453,7 +453,7 @@ export default function TraineeDetail() {
                 <p className="text-gray-500 text-sm">{meals.length} وجبة</p>
               </div>
               <button
-                onClick={() => setLocation(`/coach/trainee/${id}/meals/edit`)}
+                onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
                 className="bg-orange-500 text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg active:scale-95 transition-all"
               >
                 <Edit size={16} />
@@ -550,7 +550,7 @@ export default function TraineeDetail() {
                 <Utensils className="h-12 w-12 mx-auto mb-3 text-gray-300" />
                 <p className="text-gray-500 font-bold">لا يوجد وجبات لهذا اليوم</p>
                 <button
-                  onClick={() => setLocation(`/coach/trainee/${id}/meals/edit`)}
+                  onClick={() => setLocation(`/coach/meal-builder?trainee=${id}`)}
                   className="mt-4 bg-orange-500 text-white px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2"
                 >
                   <Plus size={16} />
