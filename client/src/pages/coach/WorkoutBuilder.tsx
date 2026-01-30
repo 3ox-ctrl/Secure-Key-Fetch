@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,6 +14,7 @@ import type { Workout } from '@shared/types';
 export default function WorkoutBuilder() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
   
   const params = new URLSearchParams(window.location.search);
   const traineeFromUrl = params.get('trainee');
@@ -49,6 +50,7 @@ export default function WorkoutBuilder() {
     },
     onSuccess: () => {
       refetchWorkouts();
+      queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/workouts`] });
       setNewWorkout({ exercise_name: '', sets: 3, reps: 10, youtube_url: '', notes: '' });
       setIsAddDialogOpen(false);
       toast({ title: 'تم بنجاح', description: 'تم إضافة التمرين' });
@@ -64,6 +66,7 @@ export default function WorkoutBuilder() {
     },
     onSuccess: () => {
       refetchWorkouts();
+      queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/workouts`] });
       toast({ title: 'تم', description: 'تم حذف التمرين' });
     }
   });

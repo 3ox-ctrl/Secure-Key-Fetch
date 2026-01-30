@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,7 @@ import type { Meal } from '@shared/types';
 export default function MealBuilder() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
   
   const params = new URLSearchParams(window.location.search);
   const traineeFromUrl = params.get('trainee');
@@ -57,6 +58,7 @@ export default function MealBuilder() {
     },
     onSuccess: () => {
       refetchMeals();
+      queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/meals`] });
       setNewMeal({
         meal_type: 'lunch',
         name: '',
@@ -82,6 +84,7 @@ export default function MealBuilder() {
     },
     onSuccess: () => {
       refetchMeals();
+      queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/meals`] });
       toast({ title: 'تم', description: 'تم حذف الوجبة' });
     }
   });
