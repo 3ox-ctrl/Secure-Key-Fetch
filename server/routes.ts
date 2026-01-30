@@ -327,8 +327,21 @@ export async function registerRoutes(
   // Workouts for coach
   app.get("/api/coach/workouts", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const traineeId = req.query.trainee_id as string;
       const dayOfWeek = parseInt(req.query.day_of_week as string);
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", traineeId)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("workouts")
@@ -347,7 +360,20 @@ export async function registerRoutes(
 
   app.post("/api/coach/workouts", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { trainee_id, day_of_week, exercise_name, sets, reps, youtube_url, notes } = req.body;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("workouts")
@@ -365,8 +391,33 @@ export async function registerRoutes(
 
   app.delete("/api/coach/workouts/:id", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { id } = req.params;
-      await supabase.from("workouts").delete().eq("id", id);
+
+      // جلب التمرين للتحقق من أن المتدرب تابع للمدرب
+      const { data: workout, error: workoutError } = await supabase
+        .from("workouts")
+        .select("trainee_id")
+        .eq("id", id)
+        .single();
+
+      if (workoutError || !workout) {
+        return res.status(404).json({ error: "التمرين غير موجود" });
+      }
+
+      const { data: trainee } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", workout.trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (!trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
+      // حذف مع التحقق من trainee_id للحماية الإضافية
+      await supabase.from("workouts").delete().eq("id", id).eq("trainee_id", workout.trainee_id);
       res.json({ success: true });
     } catch (error) {
       console.error("Delete workout error:", error);
@@ -376,7 +427,20 @@ export async function registerRoutes(
 
   app.post("/api/coach/workouts/copy-day", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { trainee_id, from_day, to_day } = req.body;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data: workouts } = await supabase
         .from("workouts")
@@ -425,7 +489,20 @@ export async function registerRoutes(
   // Meals for coach
   app.get("/api/coach/meals", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const traineeId = req.query.trainee_id as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", traineeId)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("meals")
@@ -443,7 +520,20 @@ export async function registerRoutes(
 
   app.post("/api/coach/meals", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { trainee_id, day_of_week, meal_type, name, calories, protein, carbs, fats, ingredients, alternative_name, alternative_calories } = req.body;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("meals")
@@ -503,6 +593,19 @@ export async function registerRoutes(
   app.get("/api/coach/trainee/:id/workouts", async (req, res) => {
     try {
       const { id } = req.params;
+      const coachId = req.headers["x-coach-id"] as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("workouts")
@@ -523,6 +626,19 @@ export async function registerRoutes(
   app.get("/api/coach/trainee/:id/meals", async (req, res) => {
     try {
       const { id } = req.params;
+      const coachId = req.headers["x-coach-id"] as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("meals")
@@ -542,6 +658,19 @@ export async function registerRoutes(
   app.get("/api/coach/trainee/:id/progress-photos", async (req, res) => {
     try {
       const { id } = req.params;
+      const coachId = req.headers["x-coach-id"] as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("progress_photos")
@@ -561,6 +690,19 @@ export async function registerRoutes(
   app.get("/api/coach/trainee/:id/extra-meals", async (req, res) => {
     try {
       const { id } = req.params;
+      const coachId = req.headers["x-coach-id"] as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("extra_meals")
@@ -582,12 +724,19 @@ export async function registerRoutes(
     try {
       const { id } = req.params;
       const { months } = req.body;
+      const coachId = req.headers["x-coach-id"] as string;
 
-      const { data: trainee } = await supabase
+      // التحقق من أن المتدرب تابع للمدرب وجلب بيانات الاشتراك
+      const { data: trainee, error: traineeError } = await supabase
         .from("trainees")
         .select("subscription_end")
         .eq("id", id)
+        .eq("coach_id", coachId)
         .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const currentEnd = new Date(trainee?.subscription_end || new Date());
       const newEnd = new Date(Math.max(currentEnd.getTime(), Date.now()));
@@ -597,6 +746,7 @@ export async function registerRoutes(
         .from("trainees")
         .update({ subscription_end: newEnd.toISOString().split("T")[0] })
         .eq("id", id)
+        .eq("coach_id", coachId)
         .select()
         .single();
 
@@ -700,8 +850,22 @@ export async function registerRoutes(
 
   app.delete("/api/coach/workout-templates/:id", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { id } = req.params;
-      await supabase.from("workout_templates").delete().eq("id", id);
+
+      // التحقق من أن القالب تابع للمدرب
+      const { data: template, error: templateError } = await supabase
+        .from("workout_templates")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (templateError || !template) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
+      await supabase.from("workout_templates").delete().eq("id", id).eq("coach_id", coachId);
       res.json({ success: true });
     } catch (error) {
       console.error("Delete workout template error:", error);
@@ -715,11 +879,24 @@ export async function registerRoutes(
       const coachId = req.headers["x-coach-id"] as string;
       const { templateId, traineeId, dayOfWeek } = req.body;
 
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", traineeId)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
       // Get the template
       const { data: template, error: templateError } = await supabase
         .from("workout_templates")
         .select("*")
         .eq("id", templateId)
+        .eq("coach_id", coachId)
         .single();
 
       if (templateError || !template) {
@@ -811,8 +988,22 @@ export async function registerRoutes(
 
   app.delete("/api/coach/meal-templates/:id", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { id } = req.params;
-      await supabase.from("meal_templates").delete().eq("id", id);
+
+      // التحقق من أن القالب تابع للمدرب
+      const { data: template, error: templateError } = await supabase
+        .from("meal_templates")
+        .select("id")
+        .eq("id", id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (templateError || !template) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
+      await supabase.from("meal_templates").delete().eq("id", id).eq("coach_id", coachId);
       res.json({ success: true });
     } catch (error) {
       console.error("Delete meal template error:", error);
@@ -822,9 +1013,32 @@ export async function registerRoutes(
 
   app.patch("/api/coach/meals/:id", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { id } = req.params;
       const { is_completed } = req.body;
       
+      // جلب الوجبة للتحقق من أن المتدرب تابع للمدرب
+      const { data: meal, error: mealError } = await supabase
+        .from("meals")
+        .select("trainee_id")
+        .eq("id", id)
+        .single();
+
+      if (mealError || !meal) {
+        return res.status(404).json({ error: "الوجبة غير موجودة" });
+      }
+
+      const { data: trainee } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", meal.trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (!trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
       const { data, error } = await supabase
         .from("meals")
         .update({ is_completed })
@@ -842,8 +1056,33 @@ export async function registerRoutes(
 
   app.delete("/api/coach/meals/:id", async (req, res) => {
     try {
+      const coachId = req.headers["x-coach-id"] as string;
       const { id } = req.params;
-      await supabase.from("meals").delete().eq("id", id);
+
+      // جلب الوجبة للتحقق من أن المتدرب تابع للمدرب
+      const { data: meal, error: mealError } = await supabase
+        .from("meals")
+        .select("trainee_id")
+        .eq("id", id)
+        .single();
+
+      if (mealError || !meal) {
+        return res.status(404).json({ error: "الوجبة غير موجودة" });
+      }
+
+      const { data: trainee } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", meal.trainee_id)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (!trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
+
+      // حذف مع التحقق من trainee_id للحماية الإضافية
+      await supabase.from("meals").delete().eq("id", id).eq("trainee_id", meal.trainee_id);
       res.json({ success: true });
     } catch (error) {
       console.error("Delete meal error:", error);
@@ -1314,6 +1553,19 @@ export async function registerRoutes(
   app.get("/api/coach/trainee/:traineeId/weight-logs", async (req, res) => {
     try {
       const { traineeId } = req.params;
+      const coachId = req.headers["x-coach-id"] as string;
+
+      // التحقق من أن المتدرب تابع للمدرب
+      const { data: trainee, error: traineeError } = await supabase
+        .from("trainees")
+        .select("id")
+        .eq("id", traineeId)
+        .eq("coach_id", coachId)
+        .single();
+
+      if (traineeError || !trainee) {
+        return res.status(403).json({ error: "غير مصرح" });
+      }
 
       const { data, error } = await supabase
         .from("weight_logs")
