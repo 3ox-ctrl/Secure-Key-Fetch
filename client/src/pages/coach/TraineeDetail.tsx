@@ -127,8 +127,8 @@ export default function TraineeDetail() {
   const isExpired = daysLeft <= 0;
   const isExpiring = daysLeft > 0 && daysLeft <= 7;
 
-  const todayWorkouts = workouts.filter(w => w.day_of_week === selectedDay);
-  const todayMeals = meals.filter(m => m.day_of_week === selectedDay);
+  const todayWorkouts = workouts.filter(w => Number(w.day_of_week) === selectedDay);
+  const todayMeals = meals.filter(m => Number(m.day_of_week) === selectedDay);
   
   const totalCalories = todayMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
   const totalProtein = todayMeals.reduce((sum, m) => sum + (m.protein || 0), 0);
@@ -362,7 +362,7 @@ export default function TraineeDetail() {
             {/* Day Selector */}
             <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {DAYS_AR.map((day, index) => {
-                const dayWorkouts = workouts.filter(w => w.day_of_week === index);
+                const dayWorkouts = workouts.filter(w => Number(w.day_of_week) === index);
                 return (
                   <button
                     key={index}
@@ -464,7 +464,7 @@ export default function TraineeDetail() {
             {/* Day Selector */}
             <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {DAYS_AR.map((day, index) => {
-                const dayMeals = meals.filter(m => m.day_of_week === index);
+                const dayMeals = meals.filter(m => Number(m.day_of_week) === index);
                 return (
                   <button
                     key={index}
