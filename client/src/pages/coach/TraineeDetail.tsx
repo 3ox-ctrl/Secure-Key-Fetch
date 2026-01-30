@@ -339,23 +339,6 @@ export default function TraineeDetail() {
               )}
             </div>
 
-            {/* Quick Actions */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => openSettings('renew')}
-                className="bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
-              >
-                <RefreshCw size={24} />
-                <span className="text-sm font-black">تجديد الاشتراك</span>
-              </button>
-              <button
-                onClick={() => openSettings('delete')}
-                className="bg-gradient-to-br from-red-400 to-red-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
-              >
-                <Trash2 size={24} />
-                <span className="text-sm font-black">حذف المتدرب</span>
-              </button>
-            </div>
           </div>
         )}
 
@@ -668,6 +651,24 @@ export default function TraineeDetail() {
               >
                 <Edit size={18} />
                 تعديل البيانات
+              </button>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => openSettings('renew')}
+                className="bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+              >
+                <RefreshCw size={24} />
+                <span className="text-sm font-black">تجديد الاشتراك</span>
+              </button>
+              <button
+                onClick={() => openSettings('delete')}
+                className="bg-gradient-to-br from-red-400 to-red-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+              >
+                <Trash2 size={24} />
+                <span className="text-sm font-black">حذف المتدرب</span>
               </button>
             </div>
           </div>
