@@ -304,90 +304,6 @@ export default function CoachDashboard() {
           </div>
         )}
 
-        {activeTab === 'radar' && (
-          <div className="space-y-6">
-            <div className="px-2">
-              <h2 className="text-3xl font-black leading-none">شاشة الرادار</h2>
-              <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">حالة المتدربين اليوم</p>
-            </div>
-
-            <div className={`${cardClass} p-4 rounded-[2rem] border`}>
-              <div className="flex items-center justify-around text-[10px] font-bold">
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]" />
-                  <span>ملتزم</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
-                  <span>متأخر</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" />
-                  <span>غائب</span>
-                </div>
-              </div>
-            </div>
-
-            {traineesLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className={`${cardClass} h-24 rounded-[2rem] border animate-pulse`} />
-                ))}
-              </div>
-            ) : filteredTrainees.length === 0 ? (
-              <div className={`${cardClass} p-12 rounded-[2.5rem] border text-center`}>
-                <Activity className="h-16 w-16 mx-auto mb-4 text-gray-400 opacity-50" />
-                <p className="text-gray-500 font-bold">لا يوجد متدربين</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredTrainees.map((trainee) => (
-                  <div
-                    key={trainee.id}
-                    onClick={() => setLocation(`/coach/trainee/${trainee.id}`)}
-                    className={`${cardClass} p-5 rounded-[2rem] border flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all`}
-                    data-testid={`radar-trainee-${trainee.id}`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="relative">
-                        <div 
-                          className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-xl border-2"
-                          style={{ backgroundColor: primaryColor }}
-                        >
-                          {trainee.name.charAt(0)}
-                        </div>
-                        <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white ${statusColors[trainee.status]} shadow-lg`} />
-                      </div>
-                      <div>
-                        <h4 className="font-black text-sm">{trainee.name}</h4>
-                        <p className="text-[10px] text-gray-500 font-bold" dir="ltr">{trainee.phone}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {trainee.subscription_days_left <= 7 && trainee.subscription_days_left > 0 && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            sendPaymentReminder(trainee);
-                          }}
-                          className="bg-yellow-400/20 text-yellow-500 p-2.5 rounded-xl"
-                          data-testid={`button-remind-${trainee.id}`}
-                        >
-                          <MessageCircle size={16} />
-                        </button>
-                      )}
-                      <Badge className={`rounded-xl px-3 py-1 ${trainee.subscription_days_left <= 0 ? 'bg-red-500 text-white' : trainee.subscription_days_left <= 7 ? 'bg-yellow-400 text-black' : 'bg-emerald-500 text-white'}`}>
-                        {trainee.subscription_days_left <= 0 ? 'منتهي' : `${trainee.subscription_days_left} يوم`}
-                      </Badge>
-                      <ChevronLeft size={18} className="text-gray-500" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
         {activeTab === 'trainees' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -592,14 +508,6 @@ export default function CoachDashboard() {
           >
             <Home size={22} strokeWidth={activeTab === 'home' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">الرئيسية</span>
-          </button>
-          <button 
-            onClick={() => setActiveTab('radar')} 
-            className={`flex flex-col items-center gap-1 py-2 px-4 transition-all ${activeTab === 'radar' ? 'text-yellow-500' : 'text-gray-400'}`}
-            data-testid="tab-radar"
-          >
-            <Activity size={22} strokeWidth={activeTab === 'radar' ? 2.5 : 2} />
-            <span className="text-[10px] font-bold">الرادار</span>
           </button>
           <button 
             onClick={() => setActiveTab('trainees')} 
