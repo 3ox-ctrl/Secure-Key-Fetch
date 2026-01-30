@@ -196,7 +196,7 @@ export default function MealBuilder() {
   return (
     <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
       {/* Gradient Header */}
-      <header className="bg-gradient-to-l from-orange-400 via-orange-500 to-red-500">
+      <header className="bg-gradient-to-l from-slate-800 via-slate-900 to-slate-900">
         <div className="max-w-lg mx-auto px-4 py-5">
           <div className="flex items-center justify-between mb-4">
             <button 
@@ -207,16 +207,16 @@ export default function MealBuilder() {
             </button>
             <button 
               onClick={() => setIsCalorieAssistantOpen(true)}
-              className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl flex items-center gap-2"
+              className="bg-amber-500 backdrop-blur-sm px-4 py-2 rounded-xl flex items-center gap-2"
             >
-              <Calculator className="text-white" size={18} />
-              <span className="text-white text-sm font-bold">حساب السعرات</span>
+              <Calculator className="text-slate-900" size={18} />
+              <span className="text-slate-900 text-sm font-bold">حساب السعرات</span>
             </button>
           </div>
           
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg">
-              <Utensils className="text-orange-500" size={32} />
+            <div className="w-16 h-16 bg-amber-500 rounded-2xl flex items-center justify-center shadow-lg">
+              <Utensils className="text-slate-900" size={32} />
             </div>
             <div>
               <h1 className="text-2xl font-black text-white">صانع الوجبات</h1>
@@ -232,8 +232,8 @@ export default function MealBuilder() {
         {/* Trainee Selection Card */}
         <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-xl flex items-center justify-center">
-              <User className="text-white" size={20} />
+            <div className="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
+              <User className="text-amber-500" size={20} />
             </div>
             <div>
               <p className="font-black">اختيار المتدرب</p>
@@ -259,7 +259,7 @@ export default function MealBuilder() {
             {/* Day Selector */}
             <div className="mb-4">
               <div className="flex items-center gap-2 mb-3 px-1">
-                <Calendar className="text-orange-500" size={18} />
+                <Calendar className="text-amber-500" size={18} />
                 <span className="font-black text-sm">اختر اليوم</span>
               </div>
               <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
@@ -271,13 +271,13 @@ export default function MealBuilder() {
                       onClick={() => setSelectedDay(index)}
                       className={`flex-shrink-0 px-4 py-3 rounded-2xl font-bold text-sm transition-all relative ${
                         selectedDay === index
-                          ? 'bg-gradient-to-br from-orange-400 to-red-500 text-white shadow-lg'
+                          ? 'bg-gradient-to-br from-slate-800 to-slate-900 text-amber-500 shadow-lg'
                           : 'bg-white border border-gray-200 text-gray-700'
                       }`}
                     >
                       {day}
                       {selectedDay === index && dayMeals.length > 0 && (
-                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-white text-orange-500 text-xs rounded-full flex items-center justify-center font-black">
+                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 text-slate-900 text-xs rounded-full flex items-center justify-center font-black">
                           {dayMeals.length}
                         </span>
                       )}
@@ -300,9 +300,9 @@ export default function MealBuilder() {
                   <p className="text-xl font-black text-red-600">{totalProtein}g</p>
                   <p className="text-[10px] text-gray-500 font-bold">بروتين</p>
                 </div>
-                <div className="text-center p-3 bg-gradient-to-br from-yellow-50 to-amber-50 rounded-2xl">
-                  <Wheat className="mx-auto text-yellow-600 mb-1" size={20} />
-                  <p className="text-xl font-black text-yellow-600">{totalCarbs}g</p>
+                <div className="text-center p-3 bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl">
+                  <Wheat className="mx-auto text-amber-600 mb-1" size={20} />
+                  <p className="text-xl font-black text-amber-600">{totalCarbs}g</p>
                   <p className="text-[10px] text-gray-500 font-bold">كارب</p>
                 </div>
                 <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl">
@@ -317,7 +317,7 @@ export default function MealBuilder() {
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Utensils className="text-orange-500" size={20} />
+                  <Utensils className="text-amber-500" size={20} />
                   <span className="font-black text-lg">وجبات {DAYS_AR[selectedDay]}</span>
                 </div>
                 <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">

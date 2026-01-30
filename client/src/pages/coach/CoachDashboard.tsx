@@ -151,37 +151,37 @@ export default function CoachDashboard() {
   return (
     <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
       {/* Header */}
-      <header className="bg-gradient-to-l from-yellow-400 via-yellow-500 to-amber-500 text-black">
+      <header className="bg-gradient-to-l from-slate-800 via-slate-900 to-slate-900 text-white">
         <div className="max-w-lg mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="relative">
                 {coachImage ? (
-                  <img src={coachImage} className="w-14 h-14 rounded-2xl object-cover border-2 border-black/20" alt="Coach" />
+                  <img src={coachImage} className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-500/50" alt="Coach" />
                 ) : (
-                  <div className="w-14 h-14 rounded-2xl bg-black/10 backdrop-blur flex items-center justify-center border-2 border-black/20">
-                    <Trophy className="h-7 w-7" />
+                  <div className="w-14 h-14 rounded-2xl bg-amber-500 flex items-center justify-center border-2 border-amber-400">
+                    <Trophy className="h-7 w-7 text-slate-900" />
                   </div>
                 )}
-                <div className="absolute -bottom-1 -right-1 bg-black text-yellow-400 p-1 rounded-lg">
+                <div className="absolute -bottom-1 -right-1 bg-amber-500 text-slate-900 p-1 rounded-lg">
                   <Star size={10} fill="currentColor" />
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold text-black/60">مرحباً كابتن</p>
+                <p className="text-xs font-bold text-white/60">مرحباً كابتن</p>
                 <h1 className="text-xl font-black">{coachName}</h1>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRefresh}
-                className="w-10 h-10 rounded-xl bg-black/10 backdrop-blur flex items-center justify-center active:scale-95 transition-all"
+                className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center active:scale-95 transition-all"
               >
                 <RefreshCw size={18} />
               </button>
               <button
                 onClick={() => setLocation('/coach/settings')}
-                className="w-10 h-10 rounded-xl bg-black/10 backdrop-blur flex items-center justify-center active:scale-95 transition-all"
+                className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center active:scale-95 transition-all"
               >
                 <Settings size={18} />
               </button>
@@ -198,18 +198,18 @@ export default function CoachDashboard() {
           <div className="space-y-6">
             {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gradient-to-br from-yellow-400 to-amber-500 p-5 rounded-3xl text-black shadow-lg">
+              <div className="bg-gradient-to-br from-slate-800 to-slate-900 p-5 rounded-3xl text-white shadow-lg border border-slate-700">
                 <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 bg-black/10 rounded-xl flex items-center justify-center">
-                    <Users size={20} />
+                  <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
+                    <Users size={20} className="text-slate-900" />
                   </div>
-                  <TrendingUp size={16} className="text-black/40" />
+                  <TrendingUp size={16} className="text-amber-500" />
                 </div>
                 <p className="text-3xl font-black">{totalTrainees}</p>
-                <p className="text-xs font-bold text-black/60">إجمالي المتدربين</p>
+                <p className="text-xs font-bold text-white/60">إجمالي المتدربين</p>
               </div>
               
-              <div className="bg-gradient-to-br from-emerald-400 to-emerald-600 p-5 rounded-3xl text-white shadow-lg">
+              <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 p-5 rounded-3xl text-white shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                     <CheckCircle2 size={20} />
@@ -220,18 +220,18 @@ export default function CoachDashboard() {
                 <p className="text-xs font-bold text-white/70">متدربين نشطين</p>
               </div>
               
-              <div className="bg-gradient-to-br from-orange-400 to-orange-600 p-5 rounded-3xl text-white shadow-lg">
+              <div className="bg-gradient-to-br from-amber-500 to-amber-600 p-5 rounded-3xl text-slate-900 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-slate-900/20 rounded-xl flex items-center justify-center">
                     <AlertTriangle size={20} />
                   </div>
-                  <Calendar size={16} className="text-white/40" />
+                  <Calendar size={16} className="text-slate-900/40" />
                 </div>
                 <p className="text-3xl font-black">{expiringSoon}</p>
-                <p className="text-xs font-bold text-white/70">ينتهي قريباً</p>
+                <p className="text-xs font-bold text-slate-900/70">ينتهي قريباً</p>
               </div>
               
-              <div className="bg-gradient-to-br from-red-400 to-red-600 p-5 rounded-3xl text-white shadow-lg">
+              <div className="bg-gradient-to-br from-red-500 to-red-700 p-5 rounded-3xl text-white shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                     <XCircle size={20} />
@@ -249,30 +249,30 @@ export default function CoachDashboard() {
               <div className="grid grid-cols-2 gap-3">
                 <button 
                   onClick={() => setLocation('/coach/workout-builder')}
-                  className="bg-gradient-to-br from-yellow-400 to-amber-500 text-black p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+                  className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg border border-slate-700"
                 >
-                  <ClipboardList size={24} />
+                  <ClipboardList size={24} className="text-amber-500" />
                   <span className="text-sm font-black">صانع الخطط</span>
                 </button>
                 <button 
                   onClick={() => setLocation('/coach/meal-builder')}
-                  className="bg-gradient-to-br from-orange-400 to-orange-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+                  className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg border border-slate-700"
                 >
-                  <Utensils size={24} />
+                  <Utensils size={24} className="text-amber-500" />
                   <span className="text-sm font-black">صانع الوجبات</span>
                 </button>
                 <button 
                   onClick={() => setLocation('/coach/templates')}
-                  className="bg-gradient-to-br from-indigo-400 to-indigo-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+                  className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg border border-slate-700"
                 >
-                  <Copy size={24} />
+                  <Copy size={24} className="text-amber-500" />
                   <span className="text-sm font-black">قوالب التمارين</span>
                 </button>
                 <button 
                   onClick={() => setLocation('/coach/meal-templates')}
-                  className="bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg"
+                  className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-all shadow-lg border border-slate-700"
                 >
-                  <Utensils size={24} />
+                  <Utensils size={24} className="text-amber-500" />
                   <span className="text-sm font-black">أكلات عراقية</span>
                 </button>
               </div>
@@ -284,7 +284,7 @@ export default function CoachDashboard() {
                 <h2 className="font-black text-lg">آخر المتدربين</h2>
                 <button 
                   onClick={() => setActiveTab('trainees')}
-                  className="text-yellow-600 font-bold text-sm flex items-center gap-1"
+                  className="text-amber-600 font-bold text-sm flex items-center gap-1"
                 >
                   عرض الكل
                   <ChevronLeft size={16} />
@@ -336,9 +336,9 @@ export default function CoachDashboard() {
             {/* Add Trainee Button */}
             <button 
               onClick={() => setIsAddingTrainee(true)}
-              className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="w-full bg-gradient-to-r from-slate-800 to-slate-900 text-white py-4 rounded-2xl font-black text-lg shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all border border-slate-700"
             >
-              <UserPlus size={22} />
+              <UserPlus size={22} className="text-amber-500" />
               إضافة متدرب جديد
             </button>
           </div>
@@ -354,7 +354,7 @@ export default function CoachDashboard() {
               </div>
               <button
                 onClick={() => setIsAddingTrainee(true)}
-                className="bg-yellow-400 text-black p-3 rounded-xl shadow-lg active:scale-95 transition-all"
+                className="bg-slate-800 text-amber-500 p-3 rounded-xl shadow-lg active:scale-95 transition-all border border-slate-700"
               >
                 <UserPlus size={20} />
               </button>
@@ -384,7 +384,7 @@ export default function CoachDashboard() {
                   onClick={() => setSelectedFilter(filter.key as any)}
                   className={`px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all ${
                     selectedFilter === filter.key
-                      ? 'bg-yellow-400 text-black'
+                      ? 'bg-slate-800 text-amber-500'
                       : 'bg-white text-gray-500 border border-gray-200'
                   }`}
                 >
@@ -407,9 +407,9 @@ export default function CoachDashboard() {
                 <p className="text-gray-400 text-sm mb-5">ابدأ بإضافة أول متدرب لك</p>
                 <button
                   onClick={() => setIsAddingTrainee(true)}
-                  className="bg-yellow-400 text-black px-6 py-3 rounded-xl font-black inline-flex items-center gap-2"
+                  className="bg-slate-800 text-white px-6 py-3 rounded-xl font-black inline-flex items-center gap-2"
                 >
-                  <UserPlus size={18} />
+                  <UserPlus size={18} className="text-amber-500" />
                   إضافة متدرب
                 </button>
               </div>
@@ -459,9 +459,9 @@ export default function CoachDashboard() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setLocation(`/coach/trainee/${trainee.id}`)}
-                          className="flex-1 bg-yellow-400 text-black py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+                          className="flex-1 bg-slate-800 text-white py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
                         >
-                          <Eye size={16} />
+                          <Eye size={16} className="text-amber-500" />
                           عرض التفاصيل
                         </button>
                         <button
@@ -501,14 +501,14 @@ export default function CoachDashboard() {
             {/* Overview Cards */}
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center">
-                  <BarChart3 size={20} className="text-black" />
+                <div className="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
+                  <BarChart3 size={20} className="text-amber-500" />
                 </div>
                 <span className="font-black text-lg">نظرة عامة</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gray-50 p-4 rounded-2xl text-center">
-                  <p className="text-3xl font-black text-yellow-500">{totalTrainees}</p>
+                  <p className="text-3xl font-black text-slate-800">{totalTrainees}</p>
                   <p className="text-xs text-gray-500 font-bold mt-1">إجمالي المتدربين</p>
                 </div>
                 <div className="bg-gray-50 p-4 rounded-2xl text-center">
@@ -529,8 +529,8 @@ export default function CoachDashboard() {
             {/* Subscription Rate */}
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center">
-                  <TrendingUp size={20} className="text-white" />
+                <div className="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
+                  <TrendingUp size={20} className="text-amber-500" />
                 </div>
                 <span className="font-black text-lg">نسبة النشاط</span>
               </div>
@@ -559,8 +559,8 @@ export default function CoachDashboard() {
             {/* Top Performers */}
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-xl flex items-center justify-center">
-                  <Medal size={20} className="text-white" />
+                <div className="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
+                  <Medal size={20} className="text-amber-500" />
                 </div>
                 <span className="font-black text-lg">أفضل المتدربين</span>
               </div>
@@ -604,7 +604,7 @@ export default function CoachDashboard() {
         <DialogContent className="rounded-3xl bg-white max-w-md">
           <DialogHeader>
             <DialogTitle className="font-black text-2xl flex items-center gap-2">
-              <UserPlus className="text-yellow-500" />
+              <UserPlus className="text-amber-500" />
               إضافة متدرب جديد
             </DialogTitle>
             <DialogDescription>أدخل معلومات المتدرب وسيتم إرسالها عبر الواتساب</DialogDescription>
@@ -659,7 +659,7 @@ export default function CoachDashboard() {
                     onClick={() => setNewTrainee({ ...newTrainee, subscription_months: m })}
                     className={`py-3 rounded-xl font-black transition-all ${
                       newTrainee.subscription_months === m 
-                        ? 'bg-yellow-400 text-black' 
+                        ? 'bg-slate-800 text-amber-500' 
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
@@ -671,7 +671,7 @@ export default function CoachDashboard() {
             <button 
               type="submit" 
               disabled={addTraineeMutation.isPending}
-              className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="w-full bg-gradient-to-r from-slate-800 to-slate-900 text-white py-4 rounded-2xl font-black text-lg shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all border border-slate-700"
             >
               {addTraineeMutation.isPending ? (
                 'جاري الإضافة...'
@@ -687,25 +687,25 @@ export default function CoachDashboard() {
       </Dialog>
 
       {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+      <nav className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 z-50">
         <div className="max-w-lg mx-auto h-16 flex items-center justify-around px-4">
           <button 
             onClick={() => setActiveTab('home')} 
-            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'home' ? 'text-yellow-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'home' ? 'text-amber-500' : 'text-gray-400'}`}
           >
             <Home size={22} strokeWidth={activeTab === 'home' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">الرئيسية</span>
           </button>
           <button 
             onClick={() => setActiveTab('trainees')} 
-            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'trainees' ? 'text-yellow-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'trainees' ? 'text-amber-500' : 'text-gray-400'}`}
           >
             <Users size={22} strokeWidth={activeTab === 'trainees' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">المتدربين</span>
           </button>
           <button 
             onClick={() => setActiveTab('stats')} 
-            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'stats' ? 'text-yellow-500' : 'text-gray-400'}`}
+            className={`flex flex-col items-center gap-1 py-2 px-5 transition-all ${activeTab === 'stats' ? 'text-amber-500' : 'text-gray-400'}`}
           >
             <BarChart3 size={22} strokeWidth={activeTab === 'stats' ? 2.5 : 2} />
             <span className="text-[10px] font-bold">الإحصائيات</span>

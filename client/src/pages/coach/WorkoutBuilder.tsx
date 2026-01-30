@@ -107,29 +107,29 @@ export default function WorkoutBuilder() {
   return (
     <div className="min-h-screen font-sans bg-gray-50 text-gray-900" dir="rtl">
       {/* Gradient Header */}
-      <header className="bg-gradient-to-l from-yellow-400 via-yellow-500 to-amber-500">
+      <header className="bg-gradient-to-l from-slate-800 via-slate-900 to-slate-900">
         <div className="max-w-lg mx-auto px-4 py-5">
           <div className="flex items-center justify-between mb-4">
             <button 
               onClick={() => traineeFromUrl ? setLocation(`/coach/trainee/${traineeFromUrl}`) : setLocation('/coach')} 
               className="bg-white/20 backdrop-blur-sm p-2 rounded-xl"
             >
-              <ArrowRight className="text-black" size={20} />
+              <ArrowRight className="text-white" size={20} />
             </button>
             <div className="flex items-center gap-2">
-              <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                <span className="text-black text-sm font-bold">{workouts.length} تمرين</span>
+              <div className="bg-amber-500 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span className="text-slate-900 text-sm font-bold">{workouts.length} تمرين</span>
               </div>
             </div>
           </div>
           
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg">
-              <Dumbbell className="text-yellow-500" size={32} />
+            <div className="w-16 h-16 bg-amber-500 rounded-2xl flex items-center justify-center shadow-lg">
+              <Dumbbell className="text-slate-900" size={32} />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-black">صانع التمارين</h1>
-              <p className="text-black/70 text-sm font-bold">
+              <h1 className="text-2xl font-black text-white">صانع التمارين</h1>
+              <p className="text-white/70 text-sm font-bold">
                 {selectedTraineeName ? `إنشاء تمارين ${selectedTraineeName}` : 'اختر المتدرب للبدء'}
               </p>
             </div>
@@ -141,8 +141,8 @@ export default function WorkoutBuilder() {
         {/* Trainee Selection Card */}
         <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center">
-              <User className="text-white" size={20} />
+            <div className="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl flex items-center justify-center">
+              <User className="text-amber-500" size={20} />
             </div>
             <div>
               <p className="font-black">اختيار المتدرب</p>
@@ -168,7 +168,7 @@ export default function WorkoutBuilder() {
             {/* Day Selector */}
             <div className="mb-4">
               <div className="flex items-center gap-2 mb-3 px-1">
-                <Calendar className="text-yellow-500" size={18} />
+                <Calendar className="text-amber-500" size={18} />
                 <span className="font-black text-sm">اختر اليوم</span>
               </div>
               <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
@@ -180,7 +180,7 @@ export default function WorkoutBuilder() {
                       onClick={() => setSelectedDay(index)}
                       className={`flex-shrink-0 px-4 py-3 rounded-2xl font-bold text-sm transition-all relative ${
                         selectedDay === index
-                          ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-black shadow-lg'
+                          ? 'bg-gradient-to-br from-slate-800 to-slate-900 text-amber-500 shadow-lg'
                           : 'bg-white border border-gray-200 text-gray-700'
                       }`}
                     >
@@ -200,7 +200,7 @@ export default function WorkoutBuilder() {
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Dumbbell className="text-yellow-500" size={20} />
+                  <Dumbbell className="text-amber-500" size={20} />
                   <span className="font-black text-lg">تمارين {DAYS_AR[selectedDay]}</span>
                 </div>
                 <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
@@ -225,14 +225,14 @@ export default function WorkoutBuilder() {
                     >
                       <div className="flex items-center gap-2">
                         <GripVertical className="text-gray-300" size={16} />
-                        <span className="bg-gradient-to-br from-yellow-400 to-amber-500 text-black w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shadow">
+                        <span className="bg-gradient-to-br from-slate-800 to-slate-900 text-amber-500 w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shadow">
                           {i + 1}
                         </span>
                       </div>
                       <div className="flex-1">
                         <p className="font-black">{workout.exercise_name}</p>
                         <div className="flex items-center gap-3 mt-1">
-                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-lg font-bold">
+                          <span className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg font-bold">
                             {workout.sets} جولات
                           </span>
                           <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-lg font-bold">
@@ -263,7 +263,7 @@ export default function WorkoutBuilder() {
             {/* Quick Add Section */}
             <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm mb-4">
               <div className="flex items-center gap-2 mb-4">
-                <Zap className="text-yellow-500" size={20} />
+                <Zap className="text-amber-500" size={20} />
                 <span className="font-black text-lg">إضافة سريعة</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -272,7 +272,7 @@ export default function WorkoutBuilder() {
                     key={i}
                     onClick={() => addQuickExercise(ex.name)}
                     disabled={addWorkoutMutation.isPending}
-                    className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl font-bold text-sm hover:bg-yellow-50 hover:border-yellow-400 border border-transparent transition-all active:scale-95"
+                    className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl font-bold text-sm hover:bg-slate-100 hover:border-slate-300 border border-transparent transition-all active:scale-95"
                   >
                     <span className="text-lg">{ex.icon}</span>
                     <span>{ex.name}</span>
@@ -289,7 +289,7 @@ export default function WorkoutBuilder() {
         <DialogContent className="rounded-3xl bg-white max-w-md">
           <DialogHeader>
             <DialogTitle className="font-black text-xl flex items-center gap-2">
-              <Plus className="text-yellow-500" />
+              <Plus className="text-amber-500" />
               إضافة تمرين جديد
             </DialogTitle>
           </DialogHeader>
@@ -350,7 +350,7 @@ export default function WorkoutBuilder() {
             <button
               onClick={handleAddWorkout}
               disabled={addWorkoutMutation.isPending || !newWorkout.exercise_name}
-              className="w-full bg-gradient-to-l from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+              className="w-full bg-gradient-to-l from-slate-800 to-slate-900 text-white py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
             >
               {addWorkoutMutation.isPending ? 'جاري الإضافة...' : 'إضافة التمرين'}
             </button>
@@ -360,11 +360,11 @@ export default function WorkoutBuilder() {
 
       {/* Fixed Bottom Button */}
       {selectedTrainee && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+        <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 p-4">
           <div className="max-w-lg mx-auto">
             <button
               onClick={() => setIsAddDialogOpen(true)}
-              className="w-full bg-gradient-to-l from-yellow-400 to-amber-500 text-black py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="w-full bg-gradient-to-l from-amber-500 to-amber-600 text-slate-900 py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all"
             >
               <Plus size={24} />
               إضافة تمرين جديد
