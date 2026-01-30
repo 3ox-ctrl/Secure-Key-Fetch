@@ -59,6 +59,8 @@ export default function MealBuilder() {
     onSuccess: () => {
       refetchMeals();
       queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/meals`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trainee/meals/week`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trainee/meals/today`] });
       setNewMeal({
         meal_type: 'lunch',
         name: '',
@@ -85,6 +87,8 @@ export default function MealBuilder() {
     onSuccess: () => {
       refetchMeals();
       queryClient.invalidateQueries({ queryKey: [`/api/coach/trainee/${selectedTrainee}/meals`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trainee/meals/week`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trainee/meals/today`] });
       toast({ title: 'تم', description: 'تم حذف الوجبة' });
     }
   });
